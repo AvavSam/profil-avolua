@@ -142,6 +142,11 @@ type MapProps = {
   onViewportChange?: (viewport: MapViewport) => void;
   /** Show a loading indicator on the map */
   loading?: boolean;
+  /**
+   * Override basemap style URL. When provided, takes precedence over theme-based styles.
+   * Useful for switching between different basemaps (e.g., standard vs satellite).
+   */
+  basemapStyle?: MapStyleOption;
 } & Omit<MapLibreGL.MapOptions, "container" | "style">;
 
 function DefaultLoader() {
@@ -172,6 +177,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     className,
     theme: themeProp,
     styles,
+    basemapStyle,
     projection,
     viewport,
     onViewportChange,
@@ -217,7 +223,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     if (!containerRef.current) return;
 
     const initialStyle =
-      resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
+      basemapStyle ?? (resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light);
     currentStyleRef.current = initialStyle;
 
     const map = new MapLibreGL.Map({
@@ -297,9 +303,9 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     internalUpdateRef.current = false;
   }, [mapInstance, isControlled, viewport]);
 
-  // Handle style change
+  // Handle theme-based style change (skip when basemapStyle is set)
   useEffect(() => {
-    if (!mapInstance || !resolvedTheme) return;
+    if (!mapInstance || !resolvedTheme || basemapStyle) return;
 
     const newStyle =
       resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
@@ -311,7 +317,19 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     setIsStyleLoaded(false);
 
     mapInstance.setStyle(newStyle, { diff: true });
-  }, [mapInstance, resolvedTheme, mapStyles, clearStyleTimeout]);
+  }, [mapInstance, resolvedTheme, mapStyles, clearStyleTimeout, basemapStyle]);
+
+  // Handle basemapStyle override change
+  useEffect(() => {
+    if (!mapInstance || !basemapStyle) return;
+    if (currentStyleRef.current === basemapStyle) return;
+
+    clearStyleTimeout();
+    currentStyleRef.current = basemapStyle;
+    setIsStyleLoaded(false);
+
+    mapInstance.setStyle(basemapStyle, { diff: true });
+  }, [mapInstance, basemapStyle, clearStyleTimeout]);
 
   const contextValue = useMemo(
     () => ({
