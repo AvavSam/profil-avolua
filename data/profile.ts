@@ -1,0 +1,41 @@
+export const profile = {
+  nama: "Desa Avolua",
+  alamat:
+    "Jl. Poros Desa Avolua, Kecamatan Parigi Utara, Kabupaten Parigi Moutong, Sulawesi Tengah",
+  tahunBerdiri: 2010,
+  tanggalPenetapan: "23 September 2010",
+  nomorPerda: "No. 6 Tahun 2010",
+  sejarah: `Desa Avolua merupakan hasil pemekaran dari Desa Toboli Barat. Desa ini resmi ditetapkan sebagai desa definitif berdasarkan Peraturan Daerah Kabupaten Parigi Moutong No. 6 Tahun 2010 pada tanggal 23 September 2010. Terletak di Kecamatan Parigi Utara, Kabupaten Parigi Moutong, Sulawesi Tengah, Desa Avolua memiliki potensi alam yang melimpah, terutama sebagai kawasan pesisir dengan Pantai Avolua yang menjadi keunggulan wisata lokal.`,
+  visi: "Mewujudkan Desa Avolua yang maju, mandiri, dan sejahtera melalui pemberdayaan masyarakat dan pemanfaatan potensi lokal secara berkelanjutan.",
+  misi: [
+    "Meningkatkan kualitas pelayanan publik dan tata kelola pemerintahan desa yang transparan dan akuntabel.",
+    "Mengembangkan potensi wisata dan ekonomi lokal untuk kesejahteraan masyarakat.",
+    "Meningkatkan infrastruktur desa dan aksesibilitas layanan dasar.",
+    "Memberdayakan masyarakat melalui pendidikan, pelatihan, dan kegiatan sosial budaya.",
+    "Melestarikan lingkungan hidup dan sumber daya alam desa.",
+  ],
+  strukturPemerintahan: [
+    { jabatan: "Kepala Desa", nama: "Amin" },
+    { jabatan: "Sekretaris Desa", nama: "—" },
+    { jabatan: "Bendahara Desa", nama: "—" },
+    { jabatan: "Kepala Urusan Pemerintahan", nama: "—" },
+    { jabatan: "Kepala Urusan Pembangunan", nama: "—" },
+    { jabatan: "Kepala Urusan Kesejahteraan", nama: "—" },
+    { jabatan: "Kepala Dusun I", nama: "—" },
+    { jabatan: "Kepala Dusun II", nama: "—" },
+  ],
+  batasWilayah: {
+    utara: "Laut Sulawesi",
+    selatan: "Desa Olaya",
+    timur: "Desa Parigi Utara",
+    barat: "Desa Avolua Barat",
+  },
+  administrasi: {
+    kecamatan: "Parigi Utara",
+    kabupaten: "Parigi Moutong",
+    provinsi: "Sulawesi Tengah",
+    kodePos: "94417",
+    jumlahDusun: 2,
+    luasWilayah: "± 5,77 km²",
+  },
+};
