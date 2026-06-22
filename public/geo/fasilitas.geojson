@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "name": "fasilitas",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    { "type": "Feature", "properties": { "id": 1, "name": "Mesjid Al-Istiqaamah", "category": "Ibadah", "desc": "Mesjid Dusun 1" }, "geometry": { "type": "Point", "coordinates": [120.078207931342305, -0.676191593959993] } },
+    { "type": "Feature", "properties": { "id": 11, "name": "SDK Taripa Jaya", "category": "Pendidikan", "desc": "sekolah dasar di dusun 3" }, "geometry": { "type": "Point", "coordinates": [120.068824541205728, -0.652815223235329] } },
+    { "type": "Feature", "properties": { "id": 2, "name": "Mesjid Nurul Bahri", "category": "Ibadah", "desc": "Mesjid yang berada di dusun 3" }, "geometry": { "type": "Point", "coordinates": [120.068932282801683, -0.653107023391052] } },
+    { "type": "Feature", "properties": { "id": 3, "name": "Mesjid Al-Huda", "category": "Ibadah", "desc": "Mesjid Yang berada di dusun 2" }, "geometry": { "type": "Point", "coordinates": [120.074790732081979, -0.67013917401898] } },
+    {
+      "type": "Feature",
+      "properties": { "id": 16, "name": "Kampung Nelayan", "category": "Perumahan", "desc": "Perumahan yang berada di dusun 2" },
+      "geometry": { "type": "Point", "coordinates": [120.076597648430891, -0.671537570149871] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 8, "name": "Lapangan Voli", "category": "Olahraga", "desc": "lapangan voli yang sering digunakan warga dusun 2 setiap sore dan juga saat perlombaan" },
+      "geometry": { "type": "Point", "coordinates": [120.07712737794435, -0.671223323828323] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 17, "name": "Ruang Terbuka Hijau", "category": "Taman", "desc": "Tempat bermain anak anak dan juga taman untuk warga" },
+      "geometry": { "type": "Point", "coordinates": [120.076840067021791, -0.671102114532868] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 12, "name": "SD Impres 2 Toboli", "category": "Pendidikan", "desc": "Sekolah dasar yang berada di perbatasan dusun 1 dan 2" },
+      "geometry": { "type": "Point", "coordinates": [120.07624524362744, -0.674510564813378] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 10, "name": "Kantor Desa Avolua", "category": "Pemerintahan", "desc": "Lokasi Untuk mengurus berkas desa, menyimpan bantuan dan juga pembuatan surat." },
+      "geometry": { "type": "Point", "coordinates": [120.076281157492758, -0.673931453735096] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 6, "name": "Poskesdes", "category": "Kesehatan", "desc": "Pelayanan Kesehatan Dasar, Pengobatan Ringan, imunisasi, dan penanggulangan dini masalah kesehatan" },
+      "geometry": { "type": "Point", "coordinates": [120.07771199687906, -0.675213973073776] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 7, "name": "Polindes", "category": "Kesehatan", "desc": "Fasilitas Pelayanan Kesehatan KIA (Kesehatan Ibu dan Anak) serta KB,  dikelola oleh bidan desa" },
+      "geometry": { "type": "Point", "coordinates": [120.078031295599843, -0.676076568342406] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 4, "name": "TPA", "category": "Ibadah", "desc": "tempat pengajian anak anak dan juga perkumpulan majelis di desa avolua" },
+      "geometry": { "type": "Point", "coordinates": [120.078256107964478, -0.675316604805455] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 13, "name": "Sekolah Al-Khaerat", "category": "Pendidikan", "desc": "tempat belajar dan mengajar agama islam untuk anak anak desa avolua" },
+      "geometry": { "type": "Point", "coordinates": [120.078350594320625, -0.675376880584377] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 14, "name": "PAUD Panasori", "category": "Pendidikan", "desc": "wadah bermain dan Belajar anak usia dini" },
+      "geometry": { "type": "Point", "coordinates": [120.076332170264251, -0.670995075818001] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 15, "name": "TK Mawar", "category": "Pendidikan", "desc": "Sekolah Formal Persiapan mental masuk SD" },
+      "geometry": { "type": "Point", "coordinates": [120.077815209695018, -0.676003425797085] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 5, "name": "Mushollah", "category": "Ibadah", "desc": "Musholah yang terdapat di atas kebun daerah dusun 1" },
+      "geometry": { "type": "Point", "coordinates": [120.072612508799025, -0.682657527757763] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "id": 9, "name": "Lapangan Sepak Bola", "category": "Olahraga", "desc": "Lapangan Untuk bermain Sepak Bola di desa avolua, disini juga biasanya pertandingan lomba dilakukan" },
+      "geometry": { "type": "Point", "coordinates": [120.079850771432618, -0.676415642682733] }
+    }
+  ]
+}

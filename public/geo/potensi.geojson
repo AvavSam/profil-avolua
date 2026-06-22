@@ -1,0 +1,18 @@
+{
+  "type": "FeatureCollection",
+  "name": "potensi",
+  "crs": { "type": "name", "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" } },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "id": 1, "name": "Sentral Industri Kecil Dan Menengah", "category": "Ekonomi", "desc": "Sebuah Industri Untuk" },
+      "geometry": { "type": "Point", "coordinates": [120.07050575902602, -0.655682720919459] }
+    },
+    { "type": "Feature", "properties": { "id": 2, "name": "Diving Center", "category": "Wisata", "desc": "Tempat wisata dusun 3" }, "geometry": { "type": "Point", "coordinates": [120.067168849903368, -0.649192663637934] } },
+    {
+      "type": "Feature",
+      "properties": { "id": 3, "name": "Avolua Beach", "category": "Wisata", "desc": "lokasi wisata populer di desa avolua untuk rekreasi di pantai" },
+      "geometry": { "type": "Point", "coordinates": [120.078392950273368, -0.67481199879137] }
+    }
+  ]
+}
