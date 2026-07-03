@@ -6,12 +6,18 @@ import { Menu, X } from "lucide-react";
 import { navigation } from "@/data/navigation";
 import { cn } from "@/lib/utils";
 
-export function Navbar() {
+interface NavbarProps {
+  solidAtTop?: boolean;
+}
+
+export function Navbar({ solidAtTop = false }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const solid = solidAtTop || scrolled || mobileOpen;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
@@ -19,14 +25,19 @@ export function Navbar() {
   const handleClick = (href: string) => {
     setMobileOpen(false);
     const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: "smooth" });
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+
+    window.location.href = `/${href}`;
   };
 
   return (
     <nav
       className={cn(
         "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
-        scrolled
+        solid
           ? "bg-white/90 backdrop-blur-md shadow-sm"
           : "bg-transparent"
       )}
@@ -66,7 +77,7 @@ export function Navbar() {
                   }}
                   className={cn(
                     "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                    scrolled
+                    solid
                       ? "text-gray-700 hover:text-emerald-700 hover:bg-emerald-50"
                       : "text-white hover:text-emerald-700"
                   )}
@@ -81,7 +92,12 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="md:hidden p-2 rounded-md text-gray-700 hover:bg-gray-100"
+            className={cn(
+              "md:hidden rounded-md p-2 transition-colors",
+              solid
+                ? "text-gray-700 hover:bg-gray-100"
+                : "text-white hover:bg-white/10"
+            )}
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
