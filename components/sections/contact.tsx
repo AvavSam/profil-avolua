@@ -16,12 +16,6 @@ const contactInfo = [
     type: "text" as const,
   },
   {
-    icon: Phone,
-    label: "Telepon",
-    value: "Belum tersedia",
-    type: "text" as const,
-  },
-  {
     icon: ExternalLink,
     label: "Lokasi",
     value: "Buka di Google Maps",

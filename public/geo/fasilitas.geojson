@@ -64,7 +64,7 @@
     },
     {
       "type": "Feature",
-      "properties": { "id": 5, "name": "Mushollah", "category": "Ibadah", "desc": "Musholah yang terdapat di atas kebun daerah dusun 1" },
+      "properties": { "id": 5, "name": "Mushollah Daarut Ta`awun", "category": "Ibadah", "desc": "Musholah yang terdapat di atas kebun daerah dusun 1" },
       "geometry": { "type": "Point", "coordinates": [120.072612508799025, -0.682657527757763] }
     },
     {

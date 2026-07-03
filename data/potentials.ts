@@ -12,7 +12,7 @@ export const potentials = [
     title: "Perikanan Tangkap",
     category: "Ekonomi",
     description:
-      "Sebagai desa pesisir, Avolua memiliki potensi perikanan tangkap yang besar. Terdapat 69 orang nelayan aktif dengan 173 unit perahu. Hasil tangkapan utama meliputi ikan cakalang, tuna, dan ikan karang lainnya yang menjadi sumber penghidupan utama masyarakat pesisir.",
+      "Sebagai desa pesisir, Avolua memiliki potensi perikanan tangkap yang besar. Hasil tangkapan utama meliputi ikan cakalang, tuna, dan ikan karang lainnya yang menjadi sumber penghidupan utama masyarakat pesisir.",
     icon: "Fish",
   },
   {
@@ -20,7 +20,7 @@ export const potentials = [
     title: "Perkebunan",
     category: "Ekonomi",
     description:
-      "Desa Avolua memiliki lahan perkebunan yang produktif. Komoditas utama adalah kelapa dan cengkeh yang menjadi sumber pendapatan penting bagi masyarakat. Hasil perkebunan dipasarkan ke pasar lokal dan daerah tetangga.",
+      "Desa Avolua memiliki lahan perkebunan yang produktif. Komoditas utama adalah kelapa dan cokelat yang menjadi sumber pendapatan penting bagi masyarakat. Hasil perkebunan dipasarkan ke pasar lokal dan daerah tetangga.",
     icon: "Sprout",
   },
   {

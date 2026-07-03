@@ -1,12 +1,18 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Camera, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { galleryItems, type GalleryItem } from "@/data/gallery";
 
-function GalleryCard({
+const autoSlideDelay = 4500;
+
+function getLoopedIndex(index: number) {
+  return (index + galleryItems.length) % galleryItems.length;
+}
+
+function GallerySlide({
   item,
   onClick,
 }: {
@@ -17,45 +23,51 @@ function GalleryCard({
     <button
       type="button"
       onClick={onClick}
-      className="group relative aspect-4/3 rounded-2xl overflow-hidden cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+      className="group relative block w-full overflow-hidden rounded-2xl aspect-[16/10] cursor-pointer bg-gray-100 text-left shadow-xl shadow-gray-900/10 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 md:aspect-[21/9]"
     >
       {item.image ? (
         <Image
           src={item.image}
           alt={item.title}
           fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, 1120px"
         />
       ) : (
         <>
           <div
             className={cn(
-              "absolute inset-0 bg-linear-to-br transition-transform duration-300 group-hover:scale-105",
+              "absolute inset-0 bg-linear-to-br transition-transform duration-700 group-hover:scale-105",
               item.gradient
             )}
           />
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
             <div
               className={cn(
-                "p-4 rounded-full backdrop-blur-sm border border-white/20 transition-transform duration-300 group-hover:scale-110",
+                "p-5 rounded-full backdrop-blur-sm border border-white/20 transition-transform duration-300 group-hover:scale-110",
                 item.iconBg
               )}
             >
-              <Camera className="w-8 h-8 text-white" />
+              <Camera className="w-10 h-10 text-white" />
             </div>
-            <span className="text-sm font-medium text-white/90">
+            <span className="text-sm md:text-base font-medium text-white/90">
               Foto Segera Hadir
             </span>
           </div>
         </>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 p-4 bg-linear-to-t from-black/60 to-transparent">
-        <h3 className="text-white font-semibold text-lg">{item.title}</h3>
-        {item.image && (
-          <p className="text-white/80 text-sm mt-1">{item.description}</p>
-        )}
+      <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent" />
+      <div className="absolute inset-x-0 bottom-0 p-5 md:p-8">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70">
+          Galeri Desa
+        </p>
+        <h3 className="mt-2 text-2xl font-bold text-white md:text-4xl">
+          {item.title}
+        </h3>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-white/85 md:text-base">
+          {item.description}
+        </p>
       </div>
     </button>
   );
@@ -134,8 +146,24 @@ function LightboxModal({
 
 export function Gallery() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
 
   const handleClose = () => setSelectedIndex(null);
+  const goToPrevious = () =>
+    setActiveIndex((currentIndex) => getLoopedIndex(currentIndex - 1));
+  const goToNext = () =>
+    setActiveIndex((currentIndex) => getLoopedIndex(currentIndex + 1));
+
+  useEffect(() => {
+    if (isPaused || galleryItems.length <= 1) return;
+
+    const intervalId = window.setInterval(() => {
+      setActiveIndex((currentIndex) => getLoopedIndex(currentIndex + 1));
+    }, autoSlideDelay);
+
+    return () => window.clearInterval(intervalId);
+  }, [isPaused]);
 
   return (
     <section id="galeri" className="py-20 bg-white">
@@ -150,14 +178,67 @@ export function Gallery() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {galleryItems.map((item) => (
-            <GalleryCard
-              key={item.id}
-              item={item}
-              onClick={() => setSelectedIndex(item.id - 1)}
-            />
-          ))}
+        <div
+          className="relative"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={() => setIsPaused(false)}
+        >
+          <div className="overflow-hidden rounded-2xl">
+            <div
+              className="flex transition-transform duration-700 ease-out"
+              style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+            >
+              {galleryItems.map((item, index) => (
+                <div key={item.id} className="min-w-full px-0.5">
+                  <GallerySlide
+                    item={item}
+                    onClick={() => setSelectedIndex(index)}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {galleryItems.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goToPrevious}
+                className="absolute left-3 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-gray-900 shadow-lg shadow-black/15 backdrop-blur transition-colors hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 md:left-5 md:size-12"
+                aria-label="Foto sebelumnya"
+              >
+                <ChevronLeft className="size-5" />
+              </button>
+              <button
+                type="button"
+                onClick={goToNext}
+                className="absolute right-3 top-1/2 z-10 grid size-10 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-gray-900 shadow-lg shadow-black/15 backdrop-blur transition-colors hover:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 md:right-5 md:size-12"
+                aria-label="Foto berikutnya"
+              >
+                <ChevronRight className="size-5" />
+              </button>
+            </>
+          )}
+
+          <div className="mt-6 flex items-center justify-center gap-2">
+            {galleryItems.map((item, index) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                className={cn(
+                  "h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2",
+                  activeIndex === index
+                    ? "w-8 bg-gray-900"
+                    : "w-2.5 bg-gray-300 hover:bg-gray-400"
+                )}
+                aria-label={`Tampilkan ${item.title}`}
+                aria-current={activeIndex === index ? "true" : undefined}
+              />
+            ))}
+          </div>
         </div>
       </div>
 

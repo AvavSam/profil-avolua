@@ -1,5 +1,6 @@
 import { profile } from "@/data/profile";
 import { navigation } from "@/data/navigation";
+import Image from "next/image";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -10,6 +11,8 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Village info */}
           <div>
+            <Image src="/lambang-parimo.png" alt="Lambang Kabupaten Parigi Moutong" width={80} height={80} className="object-contain" />
+            <br />
             <h3 className="text-lg font-semibold text-white">{profile.nama}</h3>
             <p className="mt-3 text-sm leading-relaxed">{profile.alamat}</p>
           </div>
@@ -20,10 +23,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2">
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    className="text-sm hover:text-emerald-400 transition-colors"
-                  >
+                  <a href={`/${item.href}`} className="text-sm hover:text-emerald-400 transition-colors">
                     {item.label}
                   </a>
                 </li>
@@ -36,8 +36,7 @@ export function Footer() {
             <h3 className="text-lg font-semibold text-white">Informasi</h3>
             <ul className="mt-3 space-y-2 text-sm">
               <li>
-                Kecamatan {profile.administrasi.kecamatan},{" "}
-                {profile.administrasi.kabupaten}
+                Kecamatan {profile.administrasi.kecamatan}, {profile.administrasi.kabupaten}
               </li>
               <li>Provinsi {profile.administrasi.provinsi}</li>
               <li>Kode Pos {profile.administrasi.kodePos}</li>
