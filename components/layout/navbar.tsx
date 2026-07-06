@@ -34,14 +34,7 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
   };
 
   return (
-    <nav
-      className={cn(
-        "fixed top-0 inset-x-0 z-50 transition-colors duration-300",
-        solid
-          ? "bg-white/90 backdrop-blur-md shadow-sm"
-          : "bg-transparent"
-      )}
-    >
+    <nav className={cn("fixed top-0 inset-x-0 z-50 transition-colors duration-300", solid ? "bg-white/90 backdrop-blur-md shadow-sm" : "bg-transparent")}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
@@ -53,16 +46,8 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
             }}
             className="flex items-center gap-2"
           >
-            <Image
-              src="/lambang-parimo.png"
-              alt="Lambang Kabupaten Parigi Moutong"
-              width={36}
-              height={36}
-              className="h-9 w-9 object-contain"
-            />
-            <span className="text-xl font-bold tracking-tight text-emerald-700">
-              Desa Avolua
-            </span>
+            <Image src="/lambang-parimo.png" alt="Lambang Kabupaten Parigi Moutong" width={36} height={36} className="object-contain" />
+            <span className="text-xl font-bold tracking-tight text-emerald-700">Desa Avolua</span>
           </a>
 
           {/* Desktop links */}
@@ -75,12 +60,7 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
                     e.preventDefault();
                     handleClick(item.href);
                   }}
-                  className={cn(
-                    "px-3 py-2 rounded-md text-sm font-medium transition-colors",
-                    solid
-                      ? "text-gray-700 hover:text-emerald-700 hover:bg-emerald-50"
-                      : "text-white hover:text-emerald-700"
-                  )}
+                  className={cn("px-3 py-2 rounded-md text-sm font-medium transition-colors", solid ? "text-gray-700 hover:text-emerald-700 hover:bg-emerald-50" : "text-white hover:text-emerald-700")}
                 >
                   {item.label}
                 </a>
@@ -92,12 +72,7 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className={cn(
-              "md:hidden rounded-md p-2 transition-colors",
-              solid
-                ? "text-gray-700 hover:bg-gray-100"
-                : "text-white hover:bg-white/10"
-            )}
+            className={cn("md:hidden rounded-md p-2 transition-colors", solid ? "text-gray-700 hover:bg-gray-100" : "text-white hover:bg-white/10")}
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -106,12 +81,7 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
       </div>
 
       {/* Mobile menu */}
-      <div
-        className={cn(
-          "md:hidden overflow-hidden transition-[max-height] duration-300 ease-in-out",
-          mobileOpen ? "max-h-96" : "max-h-0"
-        )}
-      >
+      <div className={cn("md:hidden overflow-hidden transition-[max-height] duration-300 ease-in-out", mobileOpen ? "max-h-96" : "max-h-0")}>
         <ul className="px-4 pb-4 space-y-1 bg-white/95 backdrop-blur-md">
           {navigation.map((item) => (
             <li key={item.href}>

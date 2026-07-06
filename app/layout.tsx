@@ -13,10 +13,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="id"
-      className={cn("h-full", "antialiased", "font-sans")}
-    >
+    <html lang="id" data-scroll-behavior="smooth" className={cn("h-full", "antialiased", "font-sans")}>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
