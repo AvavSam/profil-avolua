@@ -1,18 +1,23 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { letterIcons, letterTypes } from "@/data/letter-types";
+import { letterIcons, letterTypes, type LetterType } from "@/data/letter-types";
 
 interface LetterTypeGridProps {
+  items?: LetterType[];
   limit?: number;
   showAction?: boolean;
 }
 
-export function LetterTypeGrid({ limit, showAction = true }: LetterTypeGridProps) {
-  const items = typeof limit === "number" ? letterTypes.slice(0, limit) : letterTypes;
+export function LetterTypeGrid({
+  items = letterTypes,
+  limit,
+  showAction = true,
+}: LetterTypeGridProps) {
+  const displayItems = typeof limit === "number" ? items.slice(0, limit) : items;
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((letterType) => {
+      {displayItems.map((letterType) => {
         const Icon = letterIcons[letterType.icon];
 
         return (

@@ -1,9 +1,23 @@
 import type { NextConfig } from "next";
 
+const apiBaseUrl =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
+const storageUrl = new URL(apiBaseUrl);
+const allowLocalImageIp =
+  process.env.NODE_ENV !== "production" ||
+  process.env.NEXT_IMAGE_ALLOW_LOCAL_IP === "true";
+
 const nextConfig: NextConfig = {
-  output: "export",
   images: {
-    unoptimized: true,
+    dangerouslyAllowLocalIP: allowLocalImageIp,
+    remotePatterns: [
+      {
+        protocol: storageUrl.protocol.replace(":", "") as "http" | "https",
+        hostname: storageUrl.hostname,
+        port: storageUrl.port,
+        pathname: "/storage/**",
+      },
+    ],
   },
 };
 

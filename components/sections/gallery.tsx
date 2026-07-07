@@ -8,8 +8,8 @@ import { galleryItems, type GalleryItem } from "@/data/gallery";
 
 const autoSlideDelay = 4500;
 
-function getLoopedIndex(index: number) {
-  return (index + galleryItems.length) % galleryItems.length;
+function getLoopedIndex(index: number, length: number) {
+  return (index + length) % length;
 }
 
 function GallerySlide({
@@ -144,26 +144,33 @@ function LightboxModal({
   );
 }
 
-export function Gallery() {
+export function Gallery({ items = galleryItems }: { items?: GalleryItem[] }) {
+  const displayItems = items.length > 0 ? items : galleryItems;
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
   const handleClose = () => setSelectedIndex(null);
   const goToPrevious = () =>
-    setActiveIndex((currentIndex) => getLoopedIndex(currentIndex - 1));
+    setActiveIndex((currentIndex) =>
+      getLoopedIndex(currentIndex - 1, displayItems.length)
+    );
   const goToNext = () =>
-    setActiveIndex((currentIndex) => getLoopedIndex(currentIndex + 1));
+    setActiveIndex((currentIndex) =>
+      getLoopedIndex(currentIndex + 1, displayItems.length)
+    );
 
   useEffect(() => {
-    if (isPaused || galleryItems.length <= 1) return;
+    if (isPaused || displayItems.length <= 1) return;
 
     const intervalId = window.setInterval(() => {
-      setActiveIndex((currentIndex) => getLoopedIndex(currentIndex + 1));
+      setActiveIndex((currentIndex) =>
+        getLoopedIndex(currentIndex + 1, displayItems.length)
+      );
     }, autoSlideDelay);
 
     return () => window.clearInterval(intervalId);
-  }, [isPaused]);
+  }, [displayItems.length, isPaused]);
 
   return (
     <section id="galeri" className="py-20 bg-white">
@@ -190,7 +197,7 @@ export function Gallery() {
               className="flex transition-transform duration-700 ease-out"
               style={{ transform: `translateX(-${activeIndex * 100}%)` }}
             >
-              {galleryItems.map((item, index) => (
+              {displayItems.map((item, index) => (
                 <div key={item.id} className="min-w-full px-0.5">
                   <GallerySlide
                     item={item}
@@ -201,7 +208,7 @@ export function Gallery() {
             </div>
           </div>
 
-          {galleryItems.length > 1 && (
+          {displayItems.length > 1 && (
             <>
               <button
                 type="button"
@@ -223,7 +230,7 @@ export function Gallery() {
           )}
 
           <div className="mt-6 flex items-center justify-center gap-2">
-            {galleryItems.map((item, index) => (
+            {displayItems.map((item, index) => (
               <button
                 key={item.id}
                 type="button"
@@ -244,7 +251,7 @@ export function Gallery() {
 
       {selectedIndex !== null && (
         <LightboxModal
-          item={galleryItems[selectedIndex]}
+          item={displayItems[selectedIndex]}
           onClose={handleClose}
         />
       )}

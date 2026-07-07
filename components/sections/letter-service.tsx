@@ -1,8 +1,18 @@
 import Link from "next/link";
 import { ArrowRight, Search, Send } from "lucide-react";
-import { letterIcons, popularLetterTypes } from "@/data/letter-types";
+import {
+  letterIcons,
+  popularLetterTypes,
+  type LetterType,
+} from "@/data/letter-types";
 
-export function LetterService() {
+export function LetterService({ letterTypes }: { letterTypes?: LetterType[] }) {
+  const availableLetterTypes = letterTypes ?? popularLetterTypes;
+  const popularItems = availableLetterTypes.filter(
+    (letterType) => letterType.popular
+  );
+  const items = (popularItems.length > 0 ? popularItems : availableLetterTypes).slice(0, 4);
+
   return (
     <section id="surat" className="bg-white py-20">
       <div className="container mx-auto px-4">
@@ -20,7 +30,7 @@ export function LetterService() {
         </div>
 
         <div className="mx-auto mt-12 grid max-w-6xl gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {popularLetterTypes.map((letterType) => {
+          {items.map((letterType) => {
             const Icon = letterIcons[letterType.icon];
 
             return (

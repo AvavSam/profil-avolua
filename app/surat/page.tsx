@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Home } from "lucide-react";
 import { LetterTypeGrid } from "@/components/surat/letter-type-grid";
+import { getPublicLetterTypes } from "@/lib/public-api";
+import { mergePublicLetterTypes } from "@/lib/letter-type-merge";
 
 export const metadata: Metadata = {
   title: "Layanan Surat | Profil Desa Avolua",
   description: "Daftar layanan pengajuan surat online Desa Avolua.",
 };
 
-export default function SuratPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SuratPage() {
+  const letterTypes = mergePublicLetterTypes(await getPublicLetterTypes());
+
   return (
     <section className="py-16">
       <div className="container mx-auto px-4">
@@ -53,7 +59,7 @@ export default function SuratPage() {
         </div>
 
         <div className="mt-10">
-          <LetterTypeGrid />
+          <LetterTypeGrid items={letterTypes} />
         </div>
       </div>
     </section>

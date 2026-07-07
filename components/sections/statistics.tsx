@@ -17,8 +17,10 @@ import {
   BarController,
   LineController,
 } from "chart.js";
-import { statistics } from "@/data/statistics";
+import { statistics as fallbackStatistics } from "@/data/statistics";
 import { cn } from "@/lib/utils";
+
+export type StatisticsData = typeof fallbackStatistics;
 
 Chart.register(
   ArcElement,
@@ -62,19 +64,6 @@ const PALETTE = [
   "#a855f7",
   "#ec4899",
   "#f97316",
-];
-
-const PALETTE_LIGHT = [
-  COLORS.primaryLight,
-  COLORS.secondaryLight,
-  COLORS.accentLight,
-  COLORS.tealLight,
-  COLORS.emeraldLight,
-  COLORS.slateLight,
-  "#a5b4fc",
-  "#d8b4fe",
-  "#f9a8d4",
-  "#fdba74",
 ];
 
 function useChart(
@@ -123,7 +112,7 @@ function ChartCard({
   );
 }
 
-function GenderDonutChart() {
+function GenderDonutChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useChart(canvasRef, (canvas) =>
@@ -171,7 +160,7 @@ function GenderDonutChart() {
   );
 }
 
-function DusunBarChart() {
+function DusunBarChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useChart(canvasRef, (canvas) =>
@@ -219,7 +208,7 @@ function DusunBarChart() {
   );
 }
 
-function AgePyramidChart() {
+function AgePyramidChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useChart(canvasRef, (canvas) =>
@@ -335,7 +324,7 @@ function AgePyramidChart() {
 //   );
 // }
 
-function PendidikanBarChart() {
+function PendidikanBarChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useChart(canvasRef, (canvas) =>
@@ -381,7 +370,7 @@ function PendidikanBarChart() {
   );
 }
 
-function MataPencaharianPieChart() {
+function MataPencaharianPieChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useChart(canvasRef, (canvas) =>
@@ -485,7 +474,11 @@ function MataPencaharianPieChart() {
 //   );
 // }
 
-export function Statistics() {
+export function Statistics({
+  statistics = fallbackStatistics,
+}: {
+  statistics?: StatisticsData;
+}) {
   const kpis = [
     { label: "Total Penduduk", value: statistics.totalPenduduk },
     { label: "Laki-Laki", value: statistics.lakiLaki },
@@ -512,12 +505,12 @@ export function Statistics() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
-          <GenderDonutChart />
-          <DusunBarChart />
-          <AgePyramidChart />
+          <GenderDonutChart statistics={statistics} />
+          <DusunBarChart statistics={statistics} />
+          <AgePyramidChart statistics={statistics} />
           {/* <TrendLineChart /> */}
-          <PendidikanBarChart />
-          <MataPencaharianPieChart />
+          <PendidikanBarChart statistics={statistics} />
+          <MataPencaharianPieChart statistics={statistics} />
           {/* <AgamaDonutChart /> */}
         </div>
       </div>
