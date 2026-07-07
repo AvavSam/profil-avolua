@@ -17,9 +17,21 @@ export type PublicGalleryItem = {
   created_at: string | null;
 };
 
+export type PublicAdditionalField = {
+  name?: string;
+  label?: string;
+  type?: string;
+  placeholder?: string;
+  options?: string[] | null;
+  is_required?: boolean;
+};
+
 export type PublicLetterType = {
   kode_surat: string;
   nama_surat: string;
+  field_tambahan?: {
+    field_wajib?: PublicAdditionalField[];
+  } | null;
 };
 
 export type PublicNewsCategory = "berita" | "pengumuman";

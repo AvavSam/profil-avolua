@@ -9,18 +9,16 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { StepIndicator } from "@/components/surat/step-indicator";
 import {
-  getLetterType,
   letterIcons,
-  letterTypes,
+  letterTypes as fallbackLetterTypes,
   type AdditionalField,
+  type LetterType,
 } from "@/data/letter-types";
 import { submitLetterRequest, type LetterSubmissionResponse } from "@/lib/surat-api";
 import { cn } from "@/lib/utils";
 
 const letterFormSchema = z.object({
-  jenis_surat: z.string().refine((value) => Boolean(getLetterType(value)), {
-    message: "Pilih jenis surat terlebih dahulu.",
-  }),
+  jenis_surat: z.string().min(1, "Pilih jenis surat terlebih dahulu."),
   nama_pemohon: z
     .string()
     .trim()
@@ -58,9 +56,20 @@ function normalizeAdditionalValue(value: unknown) {
   return typeof value === "string" ? value.trim() : "";
 }
 
-export function LetterForm() {
+function findLetterType(
+  letterTypes: LetterType[],
+  code: string | null | undefined
+) {
+  return letterTypes.find((letterType) => letterType.code === code);
+}
+
+export function LetterForm({
+  letterTypes = fallbackLetterTypes,
+}: {
+  letterTypes?: LetterType[];
+}) {
   const searchParams = useSearchParams();
-  const initialLetterType = getLetterType(searchParams.get("jenis"));
+  const initialLetterType = findLetterType(letterTypes, searchParams.get("jenis"));
   const [step, setStep] = useState(initialLetterType ? 2 : 1);
   const [submitError, setSubmitError] = useState("");
   const [submission, setSubmission] = useState<LetterSubmissionResponse | null>(null);
@@ -90,8 +99,8 @@ export function LetterForm() {
 
   const selectedLetterCode = useWatch({ control, name: "jenis_surat" });
   const selectedLetterType = useMemo(
-    () => getLetterType(selectedLetterCode),
-    [selectedLetterCode]
+    () => findLetterType(letterTypes, selectedLetterCode),
+    [letterTypes, selectedLetterCode]
   );
 
   const validateAdditionalFields = () => {
@@ -101,6 +110,11 @@ export function LetterForm() {
     const additionalData = getValues("data_tambahan");
 
     selectedLetterType.fields.forEach((field) => {
+      if (field.isRequired === false) {
+        clearErrors(`data_tambahan.${field.name}`);
+        return;
+      }
+
       const value = normalizeAdditionalValue(additionalData[field.name]);
 
       if (!value) {
@@ -120,7 +134,9 @@ export function LetterForm() {
   const goToNextStep = async () => {
     if (step === 1) {
       const isValid = await trigger("jenis_surat");
-      if (isValid) setStep(2);
+      if (isValid && selectedLetterType) {
+        setStep(2);
+      }
       return;
     }
 
@@ -133,7 +149,7 @@ export function LetterForm() {
   };
 
   const onSubmit = async (values: LetterFormValues) => {
-    const letterType = getLetterType(values.jenis_surat);
+    const letterType = findLetterType(letterTypes, values.jenis_surat);
 
     if (!letterType || !validateAdditionalFields()) {
       setStep(letterType ? 2 : 1);

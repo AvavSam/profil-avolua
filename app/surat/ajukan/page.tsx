@@ -3,13 +3,19 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Home } from "lucide-react";
 import { LetterForm } from "@/components/surat/letter-form";
+import { mergePublicLetterTypes } from "@/lib/letter-type-merge";
+import { getPublicLetterTypes } from "@/lib/public-api";
 
 export const metadata: Metadata = {
   title: "Ajukan Surat | Profil Desa Avolua",
   description: "Form pengajuan surat online Desa Avolua.",
 };
 
-export default function AjukanSuratPage() {
+export const dynamic = "force-dynamic";
+
+export default async function AjukanSuratPage() {
+  const letterTypes = mergePublicLetterTypes(await getPublicLetterTypes());
+
   return (
     <section className="py-16">
       <div className="container mx-auto max-w-5xl px-4">
@@ -41,7 +47,7 @@ export default function AjukanSuratPage() {
 
         <div className="mt-10">
           <Suspense fallback={<FormFallback />}>
-            <LetterForm />
+            <LetterForm letterTypes={letterTypes} />
           </Suspense>
         </div>
       </div>

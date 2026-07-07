@@ -32,6 +32,7 @@ export type AdditionalField = {
   label: string;
   type: AdditionalFieldType;
   placeholder: string;
+  isRequired?: boolean;
 };
 
 export type LetterType = {
