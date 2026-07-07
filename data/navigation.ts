@@ -3,8 +3,9 @@ export const navigation = [
   { label: "Profil", href: "#profil" },
   { label: "Statistik", href: "#statistik" },
   { label: "Peta", href: "#peta" },
-  { label: "Potensi", href: "#potensi" },
-  { label: "Galeri", href: "#galeri" },
+  { label: "Berita", href: "/berita" },
+  { label: "Pengumuman", href: "/pengumuman" },
+  { label: "Perdes", href: "/peraturan-desa" },
   { label: "Layanan Surat", href: "#surat" },
   { label: "Kontak", href: "#kontak" },
 ];

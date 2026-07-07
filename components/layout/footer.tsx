@@ -2,6 +2,10 @@ import { profile } from "@/data/profile";
 import { navigation } from "@/data/navigation";
 import Image from "next/image";
 
+function navigationHref(href: string) {
+  return href.startsWith("#") ? `/${href}` : href;
+}
+
 export function Footer() {
   const year = new Date().getFullYear();
 
@@ -23,7 +27,7 @@ export function Footer() {
             <ul className="mt-3 space-y-2">
               {navigation.map((item) => (
                 <li key={item.href}>
-                  <a href={`/${item.href}`} className="text-sm hover:text-emerald-400 transition-colors">
+                  <a href={navigationHref(item.href)} className="text-sm hover:text-emerald-400 transition-colors">
                     {item.label}
                   </a>
                 </li>

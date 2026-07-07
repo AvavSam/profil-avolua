@@ -24,6 +24,12 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
 
   const handleClick = (href: string) => {
     setMobileOpen(false);
+
+    if (!href.startsWith("#")) {
+      window.location.href = href;
+      return;
+    }
+
     const el = document.querySelector(href);
     if (el) {
       el.scrollIntoView({ behavior: "smooth" });
