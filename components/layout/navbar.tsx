@@ -52,7 +52,15 @@ export function Navbar({ solidAtTop = false }: NavbarProps) {
             }}
             className="flex items-center gap-2"
           >
-            <Image src="/lambang-parimo.png" alt="Lambang Kabupaten Parigi Moutong" width={36} height={36} className="object-contain" />
+            <span className="relative block h-9 w-9 shrink-0">
+              <Image
+                src="/lambang-parimo.png"
+                alt="Lambang Kabupaten Parigi Moutong"
+                fill
+                sizes="36px"
+                className="object-contain"
+              />
+            </span>
             <span className="text-xl font-bold tracking-tight text-emerald-700">Desa Avolua</span>
           </a>
 

@@ -97,7 +97,8 @@ export default async function BeritaDetailPage({ params }: Props) {
                   src={berita.thumbnail_url}
                   alt={berita.judul}
                   fill
-                  priority
+                  loading="eager"
+                  preload
                   sizes="(max-width: 1024px) 100vw, 960px"
                   className="object-cover"
                 />

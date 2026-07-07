@@ -30,7 +30,13 @@ function formatDate(value: string | null) {
   }).format(new Date(value));
 }
 
-function NewsCard({ item }: { item: PublicNewsItem }) {
+function NewsCard({
+  item,
+  eager = false,
+}: {
+  item: PublicNewsItem;
+  eager?: boolean;
+}) {
   return (
     <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
       <Link href={`/berita/${item.slug}`} className="block">
@@ -40,6 +46,8 @@ function NewsCard({ item }: { item: PublicNewsItem }) {
               src={item.thumbnail_url}
               alt={item.judul}
               fill
+              loading={eager ? "eager" : "lazy"}
+              preload={eager}
               sizes="(max-width: 768px) 100vw, 33vw"
               className="object-cover"
             />
@@ -156,8 +164,12 @@ export default async function BeritaPage({ searchParams }: Props) {
               </div>
             ) : (
               <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {berita.data.map((item) => (
-                  <NewsCard key={item.id} item={item} />
+                {berita.data.map((item, index) => (
+                  <NewsCard
+                    key={item.id}
+                    item={item}
+                    eager={berita.current_page === 1 && index === 0}
+                  />
                 ))}
               </div>
             )}

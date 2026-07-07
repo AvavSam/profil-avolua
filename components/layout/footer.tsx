@@ -15,7 +15,15 @@ export function Footer() {
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           {/* Village info */}
           <div>
-            <Image src="/lambang-parimo.png" alt="Lambang Kabupaten Parigi Moutong" width={80} height={80} className="object-contain" />
+            <span className="relative block h-20 w-20">
+              <Image
+                src="/lambang-parimo.png"
+                alt="Lambang Kabupaten Parigi Moutong"
+                fill
+                sizes="80px"
+                className="object-contain"
+              />
+            </span>
             <br />
             <h3 className="text-lg font-semibold text-white">{profile.nama}</h3>
             <p className="mt-3 text-sm leading-relaxed">{profile.alamat}</p>
