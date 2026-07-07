@@ -1,6 +1,5 @@
-import { MapPin, Clock, Phone, ExternalLink } from "lucide-react";
+import { MapPin, Clock, ExternalLink } from "lucide-react";
 import { profile } from "@/data/profile";
-import { cn } from "@/lib/utils";
 
 const contactInfo = [
   {

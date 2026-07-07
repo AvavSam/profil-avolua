@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { Layers, ChevronDown, ChevronUp, MapPin, Building2, TreePine, Landmark, Info, Globe, MapIcon, Satellite } from "lucide-react";
 import type { StyleSpecification } from "maplibre-gl";
@@ -343,11 +343,9 @@ function MapContent({
 
 function FeaturePopup({
   feature,
-  lngLat,
   onClose,
 }: {
   feature: Feature;
-  lngLat: [number, number];
   onClose: () => void;
 }) {
   const props = feature.properties ?? {};
@@ -707,7 +705,6 @@ export function VillageMap() {
             {popup && (
               <FeaturePopup
                 feature={popup.feature}
-                lngLat={popup.lngLat}
                 onClose={handleClosePopup}
               />
             )}
