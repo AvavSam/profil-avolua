@@ -24,7 +24,7 @@ export const profile = {
     { jabatan: "Kepala Urusan Tata Usaha & Umum", nama: "Fitriani" },
     { jabatan: "Kepala Seksi Pemerintahan", nama: "Sabran" },
     { jabatan: "Kepala Seksi Pelayanan", nama: "Moh. Ridwan" },
-    { jabatan: "Kepala Seksi Kesejahteraan", nama: "Moh. Sarif" },
+    { jabatan: "Kepala Seksi Kesejahteraan", nama: "Budiman" },
     { jabatan: "Kepala Dusun I", nama: "Iwan" },
     { jabatan: "Kepala Dusun II", nama: "Mohammad Irzan" },
     { jabatan: "Kepala Dusun III", nama: "Risman" },
