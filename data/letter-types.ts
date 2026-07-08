@@ -24,7 +24,8 @@ export type LetterTypeCode =
   | "pengantar-skck"
   | "pengantar-kehilangan"
   | "ahli-waris"
-  | "surat-tanah";
+  | "surat-tanah"
+  | "surat-hibah";
 
 export type AdditionalFieldType = "text" | "date" | "number" | "textarea";
 
@@ -366,6 +367,137 @@ export const letterTypes: LetterType[] = [
         label: "Tanggal pengukuran",
         type: "date",
         placeholder: "",
+      },
+    ],
+  },
+  {
+    code: "surat-hibah",
+    name: "Surat Keterangan Hibah",
+    description: "Keterangan hibah tanah dari pihak pertama kepada pihak kedua.",
+    icon: "HeartHandshake",
+    fields: [
+      {
+        name: "nama_pihak_kedua",
+        label: "Nama pihak kedua",
+        type: "text",
+        placeholder: "Nama lengkap penerima hibah",
+      },
+      {
+        name: "tempat_lahir_pihak_kedua",
+        label: "Tempat lahir pihak kedua",
+        type: "text",
+        placeholder: "Contoh: Parigi",
+      },
+      {
+        name: "tanggal_lahir_pihak_kedua",
+        label: "Tanggal lahir pihak kedua",
+        type: "date",
+        placeholder: "",
+      },
+      {
+        name: "jenis_kelamin_pihak_kedua",
+        label: "Jenis kelamin pihak kedua",
+        type: "text",
+        placeholder: "Contoh: Laki-laki",
+      },
+      {
+        name: "agama_pihak_kedua",
+        label: "Agama pihak kedua",
+        type: "text",
+        placeholder: "Contoh: Islam",
+      },
+      {
+        name: "pekerjaan_pihak_kedua",
+        label: "Pekerjaan pihak kedua",
+        type: "text",
+        placeholder: "Contoh: Petani",
+        isRequired: false,
+      },
+      {
+        name: "alamat_pihak_kedua",
+        label: "Alamat pihak kedua",
+        type: "textarea",
+        placeholder: "Alamat lengkap penerima hibah",
+      },
+      {
+        name: "jenis_tanah",
+        label: "Jenis tanah",
+        type: "text",
+        placeholder: "Contoh: Perkebunan",
+      },
+      {
+        name: "dusun_tanah",
+        label: "Lokasi dusun tanah",
+        type: "text",
+        placeholder: "Contoh: Dusun I",
+      },
+      {
+        name: "panjang_tanah",
+        label: "Panjang tanah",
+        type: "number",
+        placeholder: "Contoh: 40",
+      },
+      {
+        name: "lebar_tanah",
+        label: "Lebar tanah",
+        type: "number",
+        placeholder: "Contoh: 30",
+      },
+      {
+        name: "luas_tanah",
+        label: "Luas tanah",
+        type: "number",
+        placeholder: "Contoh: 1200",
+      },
+      {
+        name: "batas_utara",
+        label: "Batas sebelah utara",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_selatan",
+        label: "Batas sebelah selatan",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_barat",
+        label: "Batas sebelah barat",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_timur",
+        label: "Batas sebelah timur",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "saksi_1",
+        label: "Nama saksi 1",
+        type: "text",
+        placeholder: "Nama lengkap saksi",
+      },
+      {
+        name: "saksi_2",
+        label: "Nama saksi 2",
+        type: "text",
+        placeholder: "Nama lengkap saksi",
+      },
+      {
+        name: "saksi_3",
+        label: "Nama saksi 3",
+        type: "text",
+        placeholder: "Nama lengkap saksi",
+        isRequired: false,
+      },
+      {
+        name: "saksi_4",
+        label: "Nama saksi 4",
+        type: "text",
+        placeholder: "Nama lengkap saksi",
+        isRequired: false,
       },
     ],
   },
