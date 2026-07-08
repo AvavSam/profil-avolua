@@ -23,7 +23,8 @@ export type LetterTypeCode =
   | "pengantar-nikah"
   | "pengantar-skck"
   | "pengantar-kehilangan"
-  | "ahli-waris";
+  | "ahli-waris"
+  | "surat-tanah";
 
 export type AdditionalFieldType = "text" | "date" | "number" | "textarea";
 
@@ -297,6 +298,74 @@ export const letterTypes: LetterType[] = [
         label: "Daftar ahli waris",
         type: "textarea",
         placeholder: "Tulis nama dan hubungan, satu orang per baris",
+      },
+    ],
+  },
+  {
+    code: "surat-tanah",
+    name: "Surat Keterangan Penguasaan Tanah",
+    description: "Keterangan penguasaan tanah beserta batas bidang tanah.",
+    icon: "MapPinned",
+    fields: [
+      {
+        name: "jenis",
+        label: "Jenis tanah",
+        type: "text",
+        placeholder: "Contoh: Perkebunan",
+      },
+      {
+        name: "penggunaan",
+        label: "Penggunaan tanah",
+        type: "text",
+        placeholder: "Contoh: Kebun kelapa",
+      },
+      {
+        name: "luas",
+        label: "Luas tanah (m2)",
+        type: "number",
+        placeholder: "Contoh: 1200",
+      },
+      {
+        name: "dusun",
+        label: "Lokasi dusun",
+        type: "text",
+        placeholder: "Contoh: Dusun I",
+      },
+      {
+        name: "batas_utara",
+        label: "Batas sebelah utara",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_selatan",
+        label: "Batas sebelah selatan",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_barat",
+        label: "Batas sebelah barat",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "batas_timur",
+        label: "Batas sebelah timur",
+        type: "text",
+        placeholder: "Nama pemilik atau batas alam",
+      },
+      {
+        name: "tahun_perolehan",
+        label: "Tahun perolehan",
+        type: "number",
+        placeholder: "Contoh: 2008",
+      },
+      {
+        name: "tanggal_ukur",
+        label: "Tanggal pengukuran",
+        type: "date",
+        placeholder: "",
       },
     ],
   },
