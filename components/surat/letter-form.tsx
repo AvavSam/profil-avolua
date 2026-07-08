@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CheckCircle2, ChevronLeft, ChevronRight, Send } from "lucide-react";
+import {
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Send,
+} from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { StepIndicator } from "@/components/surat/step-indicator";
@@ -14,7 +20,10 @@ import {
   type AdditionalField,
   type LetterType,
 } from "@/data/letter-types";
-import { submitLetterRequest, type LetterSubmissionResponse } from "@/lib/surat-api";
+import {
+  submitLetterRequest,
+  type LetterSubmissionResponse,
+} from "@/lib/surat-api";
 import { cn } from "@/lib/utils";
 
 const letterFormSchema = z.object({
@@ -25,10 +34,6 @@ const letterFormSchema = z.object({
     .min(3, "Nama lengkap minimal 3 karakter.")
     .max(100, "Nama lengkap maksimal 100 karakter."),
   nik: z.string().regex(/^\d{16}$/, "NIK harus tepat 16 digit angka."),
-  no_hp: z
-    .string()
-    .regex(/^(08|62)\d{8,11}$/, "Nomor HP harus diawali 08 atau 62 dan berisi 10-13 digit."),
-  alamat: z.string().trim().min(10, "Alamat minimal 10 karakter."),
   data_tambahan: z.record(z.string(), z.string()),
   pernyataan: z.boolean().refine((value) => value, {
     message: "Centang pernyataan kebenaran data sebelum mengirim.",
@@ -63,6 +68,146 @@ function findLetterType(
   return letterTypes.find((letterType) => letterType.code === code);
 }
 
+function drawRoundedRect(
+  context: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number
+) {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
+  context.closePath();
+}
+
+function fitCanvasText(
+  context: CanvasRenderingContext2D,
+  text: string,
+  fontWeight: number,
+  maxFontSize: number,
+  minFontSize: number,
+  maxWidth: number
+) {
+  const fontFamily = '"Segoe UI", "Noto Sans", Arial, sans-serif';
+
+  for (let fontSize = maxFontSize; fontSize >= minFontSize; fontSize -= 4) {
+    const font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+    context.font = font;
+
+    if (context.measureText(text).width <= maxWidth) {
+      return font;
+    }
+  }
+
+  return `${fontWeight} ${minFontSize}px ${fontFamily}`;
+}
+
+function createSubmissionNumberImage(nomorPengajuan: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1200;
+  canvas.height = 720;
+
+  const context = canvas.getContext("2d");
+
+  if (!context) {
+    throw new Error("Gambar nomor pengajuan belum dapat dibuat.");
+  }
+
+  const bodyFont = '"Segoe UI", "Noto Sans", Arial, sans-serif';
+
+  context.fillStyle = "#f6fbf7";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+
+  context.fillStyle = "#d1fae5";
+  context.beginPath();
+  context.arc(1010, 116, 180, 0, Math.PI * 2);
+  context.fill();
+
+  context.fillStyle = "#fef3c7";
+  context.beginPath();
+  context.arc(124, 620, 150, 0, Math.PI * 2);
+  context.fill();
+
+  drawRoundedRect(context, 130, 90, 940, 540, 36);
+  context.fillStyle = "#ffffff";
+  context.shadowColor = "rgba(15, 23, 42, 0.13)";
+  context.shadowBlur = 30;
+  context.shadowOffsetY = 18;
+  context.fill();
+  context.shadowColor = "transparent";
+  context.shadowBlur = 0;
+  context.shadowOffsetY = 0;
+
+  drawRoundedRect(context, 182, 142, 184, 46, 23);
+  context.fillStyle = "#ecfdf5";
+  context.fill();
+
+  context.fillStyle = "#047857";
+  context.font = `700 24px ${bodyFont}`;
+  context.fillText("DESA AVOLUA", 212, 174);
+
+  context.fillStyle = "#111827";
+  context.font = `800 50px ${bodyFont}`;
+  context.fillText("Nomor Pengajuan Surat", 182, 258);
+
+  context.fillStyle = "#4b5563";
+  context.font = `400 28px ${bodyFont}`;
+  context.fillText("Simpan nomor ini untuk melacak status pengajuan.", 182, 306);
+
+  drawRoundedRect(context, 182, 360, 836, 132, 24);
+  context.fillStyle = "#064e3b";
+  context.fill();
+
+  context.fillStyle = "#ffffff";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.font = fitCanvasText(context, nomorPengajuan, 800, 66, 42, 760);
+  context.fillText(nomorPengajuan, 600, 426);
+
+  context.textAlign = "left";
+  context.textBaseline = "alphabetic";
+  context.fillStyle = "#6b7280";
+  context.font = `500 24px ${bodyFont}`;
+  context.fillText("Layanan Surat Online Desa Avolua", 182, 562);
+
+  context.fillStyle = "#047857";
+  context.font = `700 24px ${bodyFont}`;
+  context.fillText("avolua.desa", 775, 562);
+
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => {
+      if (blob) {
+        resolve(blob);
+      } else {
+        reject(new Error("Gambar nomor pengajuan belum dapat diunduh."));
+      }
+    }, "image/png");
+  });
+}
+
+async function downloadSubmissionNumberImage(nomorPengajuan: string) {
+  const blob = await createSubmissionNumberImage(nomorPengajuan);
+  const downloadUrl = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  const safeNomorPengajuan = nomorPengajuan.replace(/[^a-z0-9-]/gi, "-");
+
+  link.href = downloadUrl;
+  link.download = `nomor-pengajuan-${safeNomorPengajuan}.png`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(downloadUrl);
+}
+
 export function LetterForm({
   letterTypes = fallbackLetterTypes,
 }: {
@@ -72,6 +217,8 @@ export function LetterForm({
   const initialLetterType = findLetterType(letterTypes, searchParams.get("jenis"));
   const [step, setStep] = useState(initialLetterType ? 2 : 1);
   const [submitError, setSubmitError] = useState("");
+  const [imageDownloadError, setImageDownloadError] = useState("");
+  const [isImageDownloading, setIsImageDownloading] = useState(false);
   const [submission, setSubmission] = useState<LetterSubmissionResponse | null>(null);
 
   const {
@@ -90,8 +237,6 @@ export function LetterForm({
       jenis_surat: initialLetterType?.code ?? "",
       nama_pemohon: "",
       nik: "",
-      no_hp: "",
-      alamat: "",
       data_tambahan: {},
       pernyataan: false,
     },
@@ -140,7 +285,7 @@ export function LetterForm({
       return;
     }
 
-    const isBaseValid = await trigger(["nama_pemohon", "nik", "no_hp", "alamat"]);
+    const isBaseValid = await trigger(["nama_pemohon", "nik"]);
     const isAdditionalValid = validateAdditionalFields();
 
     if (isBaseValid && isAdditionalValid) {
@@ -173,17 +318,33 @@ export function LetterForm({
         jenis_surat: letterType.code,
         nama_pemohon: values.nama_pemohon.trim(),
         nik: values.nik,
-        no_hp: values.no_hp,
-        alamat: values.alamat.trim(),
         data_tambahan: dataTambahan,
       });
 
       sessionStorage.setItem("nomor_pengajuan_terakhir", response.nomor_pengajuan);
+      setImageDownloadError("");
       setSubmission(response);
     } catch (err) {
       setSubmitError(
         err instanceof Error ? err.message : "Pengajuan belum dapat dikirim."
       );
+    }
+  };
+
+  const handleDownloadSubmissionNumberImage = async (nomorPengajuan: string) => {
+    setImageDownloadError("");
+    setIsImageDownloading(true);
+
+    try {
+      await downloadSubmissionNumberImage(nomorPengajuan);
+    } catch (err) {
+      setImageDownloadError(
+        err instanceof Error
+          ? err.message
+          : "Gambar nomor pengajuan belum dapat diunduh."
+      );
+    } finally {
+      setIsImageDownloading(false);
     }
   };
 
@@ -204,7 +365,23 @@ export function LetterForm({
           <p className="mt-2 text-2xl font-bold tracking-tight text-emerald-900">
             {submission.nomor_pengajuan}
           </p>
+          <button
+            type="button"
+            onClick={() =>
+              handleDownloadSubmissionNumberImage(submission.nomor_pengajuan)
+            }
+            disabled={isImageDownloading}
+            className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-emerald-200 bg-white px-4 text-sm font-semibold text-emerald-800 transition-colors hover:bg-emerald-100 disabled:cursor-not-allowed disabled:text-emerald-400"
+          >
+            <Download className="h-4 w-4" />
+            {isImageDownloading ? "Menyiapkan gambar..." : "Unduh Gambar Nomor"}
+          </button>
         </div>
+        {imageDownloadError && (
+          <p className="mx-auto mt-3 max-w-md rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {imageDownloadError}
+          </p>
+        )}
         <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
           <Link
             href="/surat/lacak"
@@ -281,7 +458,7 @@ export function LetterForm({
           <div>
             <h2 className="text-xl font-bold text-gray-900">Data Pemohon</h2>
             <p className="mt-2 text-sm text-gray-600">
-              Isi data sesuai dokumen kependudukan yang berlaku.
+              Isi nama dan NIK sesuai dokumen kependudukan yang berlaku.
             </p>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -305,32 +482,6 @@ export function LetterForm({
                   placeholder="16 digit NIK"
                 />
                 <FieldError message={errors.nik?.message} />
-              </label>
-              <label className="block">
-                <span className="text-sm font-semibold text-gray-900">
-                  Nomor HP
-                </span>
-                <input
-                  {...register("no_hp")}
-                  inputMode="tel"
-                  className={cn("mt-2", inputClass(Boolean(errors.no_hp)))}
-                  placeholder="081234567890"
-                />
-                <FieldError message={errors.no_hp?.message} />
-              </label>
-              <label className="block sm:col-span-2">
-                <span className="text-sm font-semibold text-gray-900">
-                  Alamat lengkap
-                </span>
-                <textarea
-                  {...register("alamat")}
-                  className={cn(
-                    "mt-2 min-h-24 py-3",
-                    inputClass(Boolean(errors.alamat))
-                  )}
-                  placeholder="Dusun, RT/RW, Desa Avolua"
-                />
-                <FieldError message={errors.alamat?.message} />
               </label>
             </div>
 
@@ -368,12 +519,6 @@ export function LetterForm({
                 <SummaryItem label="Jenis Surat" value={selectedLetterType.name} />
                 <SummaryItem label="Nama Pemohon" value={getValues("nama_pemohon")} />
                 <SummaryItem label="NIK" value={getValues("nik")} />
-                <SummaryItem label="Nomor HP" value={getValues("no_hp")} />
-                <SummaryItem
-                  label="Alamat"
-                  value={getValues("alamat")}
-                  className="sm:col-span-2"
-                />
                 {selectedLetterType.fields.map((field) => (
                   <SummaryItem
                     key={field.name}

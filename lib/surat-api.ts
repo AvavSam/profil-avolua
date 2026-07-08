@@ -4,8 +4,6 @@ export type LetterSubmissionPayload = {
   jenis_surat: LetterTypeCode;
   nama_pemohon: string;
   nik: string;
-  no_hp: string;
-  alamat: string;
   data_tambahan: Record<string, string>;
 };
 
@@ -99,7 +97,7 @@ async function parseApiError(response: Response) {
 }
 
 export async function submitLetterRequest(payload: LetterSubmissionPayload) {
-  const response = await fetch(`${getApiBaseUrl()}/pengajuan`, {
+  const response = await fetch(`${getApiBaseUrl()}/v1/pengajuan`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
