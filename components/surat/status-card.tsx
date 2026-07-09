@@ -2,12 +2,9 @@
 
 import { useState } from "react";
 import {
-  AlertCircle,
   CheckCircle2,
   Clock3,
   Download,
-  FileText,
-  LoaderCircle,
   XCircle,
 } from "lucide-react";
 import {
@@ -36,33 +33,9 @@ const statusConfig: Record<
     icon: Clock3,
     className: "border-amber-200 bg-amber-50 text-amber-700",
   },
-  diajukan: {
-    label: "Diajukan",
-    description: "Pengajuan sudah diterima dan masuk dalam antrean verifikasi.",
-    icon: Clock3,
-    className: "border-amber-200 bg-amber-50 text-amber-700",
-  },
-  diverifikasi: {
-    label: "Terverifikasi",
-    description: "Data pemohon sudah diperiksa dan pengajuan siap diproses.",
-    icon: CheckCircle2,
-    className: "border-teal-200 bg-teal-50 text-teal-700",
-  },
-  diproses: {
-    label: "Sedang Diproses",
-    description: "Admin desa sedang menyiapkan surat berdasarkan data pengajuan.",
-    icon: LoaderCircle,
-    className: "border-sky-200 bg-sky-50 text-sky-700",
-  },
-  menunggu_ttd: {
-    label: "Menunggu Tanda Tangan",
-    description: "Surat sudah disiapkan dan menunggu tanda tangan pejabat desa.",
-    icon: FileText,
-    className: "border-indigo-200 bg-indigo-50 text-indigo-700",
-  },
-  selesai: {
-    label: "Selesai - Siap Diunduh",
-    description: "Surat sudah selesai. Silakan unduh atau ambil di kantor desa.",
+  disetujui: {
+    label: "Disetujui",
+    description: "Surat sudah disetujui. Silakan unduh dokumen anda.",
     icon: CheckCircle2,
     className: "border-emerald-200 bg-emerald-50 text-emerald-700",
   },
@@ -72,13 +45,11 @@ const statusConfig: Record<
     icon: XCircle,
     className: "border-red-200 bg-red-50 text-red-700",
   },
-  perlu_perbaikan: {
-    label: "Perlu Perbaikan",
-    description: "Ada data yang perlu dilengkapi sebelum pengajuan diproses.",
-    icon: AlertCircle,
-    className: "border-orange-200 bg-orange-50 text-orange-700",
-  },
 };
+
+function normalizeStatus(status: LetterStatus) {
+  return status.trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
 
 function formatDate(value?: string | null) {
   if (!value) return "-";
@@ -95,9 +66,11 @@ function formatDate(value?: string | null) {
 }
 
 function getStatusConfig(status: LetterStatus) {
+  const normalizedStatus = normalizeStatus(status);
+
   return (
-    statusConfig[status] ?? {
-      label: status
+    statusConfig[normalizedStatus] ?? {
+      label: normalizedStatus
         .split("_")
         .filter(Boolean)
         .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
@@ -114,11 +87,13 @@ export function StatusCard({ result }: StatusCardProps) {
   const [isDownloading, setIsDownloading] = useState(false);
   const config = getStatusConfig(result.status);
   const Icon = config.icon;
-  const normalizedStatus = result.status.trim().toLowerCase();
+  const normalizedStatus = normalizeStatus(result.status);
   const filePdfUrl = result.file_pdf?.startsWith("http") ? result.file_pdf : null;
   const directDownloadUrl = result.download_url ?? filePdfUrl;
   const canFetchDownloadUrl =
-    normalizedStatus === "selesai" && Boolean(result.kode_pengajuan);
+    normalizedStatus === "disetujui" &&
+    Boolean(result.kode_pengajuan) &&
+    Boolean(result.file_pdf);
   const canDownload = Boolean(directDownloadUrl) || canFetchDownloadUrl;
 
   const handleDownload = async () => {
