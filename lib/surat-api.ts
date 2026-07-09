@@ -16,14 +16,9 @@ export type LetterSubmissionResponse = {
 };
 
 export type LetterStatus =
-  | "diajukan"
   | "menunggu"
-  | "diverifikasi"
-  | "diproses"
-  | "menunggu_ttd"
-  | "selesai"
+  | "disetujui"
   | "ditolak"
-  | "perlu_perbaikan"
   | string;
 
 export type LetterTrackingResponse = {
@@ -55,17 +50,6 @@ type ApiErrorBody = {
   pesan?: string;
   message?: string;
   errors?: Record<string, string[]>;
-};
-
-type LetterDownloadResponse = {
-  download_url?: string | null;
-  url?: string | null;
-  file_pdf?: string | null;
-  data?: {
-    download_url?: string | null;
-    url?: string | null;
-    file_pdf?: string | null;
-  } | null;
 };
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
@@ -168,33 +152,6 @@ export async function getLetterHistory(payload: LetterHistoryPayload) {
   return body.data;
 }
 
-export async function getLetterDownloadUrl(kodePengajuan: string) {
-  const response = await fetch(
-    `${getApiBaseUrl()}/v1/pengajuan/${encodeURIComponent(kodePengajuan)}/download`,
-    {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-      },
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error(await parseApiError(response));
-  }
-
-  const body = (await response.json()) as LetterDownloadResponse;
-  const downloadUrl =
-    body.download_url ??
-    body.url ??
-    body.file_pdf ??
-    body.data?.download_url ??
-    body.data?.url ??
-    body.data?.file_pdf;
-
-  if (!downloadUrl) {
-    throw new Error("Link unduhan surat belum tersedia.");
-  }
-
-  return downloadUrl;
+export function getLetterDownloadUrl(kodePengajuan: string) {
+  return `${getApiBaseUrl()}/v1/pengajuan/${encodeURIComponent(kodePengajuan)}/download`;
 }
