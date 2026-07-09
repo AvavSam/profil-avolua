@@ -1,11 +1,13 @@
 import type { LetterTypeCode } from "@/data/letter-types";
 
-export type LetterSubmissionPayload = {
+export type LetterSubmissionJsonPayload = {
   jenis_surat: LetterTypeCode;
   nama_pemohon: string;
   nik: string;
   data_tambahan: Record<string, string>;
 };
+
+export type LetterSubmissionPayload = LetterSubmissionJsonPayload | FormData;
 
 export type LetterSubmissionResponse = {
   success: boolean;
@@ -97,13 +99,18 @@ async function parseApiError(response: Response) {
 }
 
 export async function submitLetterRequest(payload: LetterSubmissionPayload) {
+  const isFormData = payload instanceof FormData;
   const response = await fetch(`${getApiBaseUrl()}/v1/pengajuan`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(payload),
+    headers: isFormData
+      ? {
+          Accept: "application/json",
+        }
+      : {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+    body: isFormData ? payload : JSON.stringify(payload),
   });
 
   if (!response.ok) {

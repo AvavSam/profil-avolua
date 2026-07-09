@@ -27,7 +27,7 @@ export type LetterTypeCode =
   | "surat-tanah"
   | "surat-hibah";
 
-export type AdditionalFieldType = "text" | "date" | "number" | "textarea";
+export type AdditionalFieldType = "text" | "date" | "number" | "textarea" | "select";
 
 export type AdditionalField = {
   name: string;
@@ -35,6 +35,7 @@ export type AdditionalField = {
   type: AdditionalFieldType;
   placeholder: string;
   isRequired?: boolean;
+  options?: string[];
 };
 
 export type LetterType = {

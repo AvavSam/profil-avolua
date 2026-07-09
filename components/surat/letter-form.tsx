@@ -9,7 +9,11 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  FileText,
+  Mars,
   Send,
+  Upload,
+  Venus,
 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -67,6 +71,168 @@ function findLetterType(
 ) {
   return letterTypes.find((letterType) => letterType.code === code);
 }
+
+type NikahField = {
+  name: string;
+  label: string;
+  type?: "text" | "date" | "textarea";
+  placeholder?: string;
+};
+
+type NikahApplicantRole = "calon_istri" | "calon_suami";
+
+type NikahFileField = {
+  name: string;
+  label: string;
+};
+
+const nikahStepLabels = [
+  "Jenis Surat",
+  "Pemohon",
+  "Calon Istri",
+  "Calon Suami",
+  "Orang Tua",
+  "Akad & Lampiran",
+  "Konfirmasi",
+];
+
+const nikahApplicantOptions: Array<{
+  value: NikahApplicantRole;
+  label: string;
+  description: string;
+  icon: typeof Venus;
+}> = [
+  {
+    value: "calon_istri",
+    label: "Calon Istri",
+    description: "Data calon istri dipakai sebagai identitas pemohon.",
+    icon: Venus,
+  },
+  {
+    value: "calon_suami",
+    label: "Calon Suami",
+    description: "Data calon suami dipakai sebagai identitas pemohon.",
+    icon: Mars,
+  },
+];
+
+const calonIstriFields: NikahField[] = [
+  { name: "calon_istri_nama", label: "Nama lengkap calon istri", placeholder: "Nama lengkap dan alias" },
+  { name: "calon_istri_binti", label: "Binti", placeholder: "Nama ayah calon istri" },
+  { name: "calon_istri_nik", label: "NIK calon istri", placeholder: "16 digit NIK" },
+  { name: "calon_istri_tempat_lahir", label: "Tempat lahir" },
+  { name: "calon_istri_tanggal_lahir", label: "Tanggal lahir", type: "date" },
+  { name: "calon_istri_kewarganegaraan", label: "Kewarganegaraan" },
+  { name: "calon_istri_agama", label: "Agama" },
+  { name: "calon_istri_pekerjaan", label: "Pekerjaan" },
+  { name: "calon_istri_alamat", label: "Alamat", type: "textarea" },
+  { name: "calon_istri_status_perkawinan", label: "Status perkawinan", placeholder: "Contoh: Belum Kawin" },
+];
+
+const calonSuamiFields: NikahField[] = [
+  { name: "calon_suami_nama", label: "Nama lengkap calon suami", placeholder: "Nama lengkap dan alias" },
+  { name: "calon_suami_bin", label: "Bin", placeholder: "Nama ayah calon suami" },
+  { name: "calon_suami_nik", label: "NIK calon suami", placeholder: "16 digit NIK" },
+  { name: "calon_suami_tempat_lahir", label: "Tempat lahir" },
+  { name: "calon_suami_tanggal_lahir", label: "Tanggal lahir", type: "date" },
+  { name: "calon_suami_kewarganegaraan", label: "Kewarganegaraan" },
+  { name: "calon_suami_agama", label: "Agama" },
+  { name: "calon_suami_pekerjaan", label: "Pekerjaan" },
+  { name: "calon_suami_alamat", label: "Alamat", type: "textarea" },
+  { name: "calon_suami_status_perkawinan", label: "Status perkawinan", placeholder: "Contoh: Belum Kawin" },
+];
+
+const ayahSuamiFields: NikahField[] = [
+  { name: "ayah_suami_nama", label: "Nama ayah calon suami" },
+  { name: "ayah_suami_bin", label: "Bin ayah calon suami" },
+  { name: "ayah_suami_nik", label: "NIK ayah calon suami", placeholder: "16 digit NIK" },
+  { name: "ayah_suami_tempat_lahir", label: "Tempat lahir ayah" },
+  { name: "ayah_suami_tanggal_lahir", label: "Tanggal lahir ayah", type: "date" },
+  { name: "ayah_suami_kewarganegaraan", label: "Kewarganegaraan ayah" },
+  { name: "ayah_suami_agama", label: "Agama ayah" },
+  { name: "ayah_suami_pekerjaan", label: "Pekerjaan ayah" },
+  { name: "ayah_suami_alamat", label: "Alamat ayah", type: "textarea" },
+];
+
+const ibuSuamiFields: NikahField[] = [
+  { name: "ibu_suami_nama", label: "Nama ibu calon suami" },
+  { name: "ibu_suami_binti", label: "Binti ibu calon suami" },
+  { name: "ibu_suami_nik", label: "NIK ibu calon suami", placeholder: "16 digit NIK" },
+  { name: "ibu_suami_tempat_lahir", label: "Tempat lahir ibu" },
+  { name: "ibu_suami_tanggal_lahir", label: "Tanggal lahir ibu", type: "date" },
+  { name: "ibu_suami_kewarganegaraan", label: "Kewarganegaraan ibu" },
+  { name: "ibu_suami_agama", label: "Agama ibu" },
+  { name: "ibu_suami_pekerjaan", label: "Pekerjaan ibu" },
+  { name: "ibu_suami_alamat", label: "Alamat ibu", type: "textarea" },
+];
+
+const ayahIstriFields: NikahField[] = [
+  { name: "ayah_istri_nama", label: "Nama ayah calon istri" },
+  { name: "ayah_istri_bin", label: "Bin ayah calon istri" },
+  { name: "ayah_istri_nik", label: "NIK ayah calon istri", placeholder: "16 digit NIK" },
+  { name: "ayah_istri_tempat_lahir", label: "Tempat lahir ayah" },
+  { name: "ayah_istri_tanggal_lahir", label: "Tanggal lahir ayah", type: "date" },
+  { name: "ayah_istri_kewarganegaraan", label: "Kewarganegaraan ayah" },
+  { name: "ayah_istri_agama", label: "Agama ayah" },
+  { name: "ayah_istri_pekerjaan", label: "Pekerjaan ayah" },
+  { name: "ayah_istri_alamat", label: "Alamat ayah", type: "textarea" },
+];
+
+const ibuIstriFields: NikahField[] = [
+  { name: "ibu_istri_nama", label: "Nama ibu calon istri" },
+  { name: "ibu_istri_binti", label: "Binti ibu calon istri" },
+  { name: "ibu_istri_nik", label: "NIK ibu calon istri", placeholder: "16 digit NIK" },
+  { name: "ibu_istri_tempat_lahir", label: "Tempat lahir ibu" },
+  { name: "ibu_istri_tanggal_lahir", label: "Tanggal lahir ibu", type: "date" },
+  { name: "ibu_istri_kewarganegaraan", label: "Kewarganegaraan ibu" },
+  { name: "ibu_istri_agama", label: "Agama ibu" },
+  { name: "ibu_istri_pekerjaan", label: "Pekerjaan ibu" },
+  { name: "ibu_istri_alamat", label: "Alamat ibu", type: "textarea" },
+];
+
+const akadFields: NikahField[] = [
+  { name: "hari_akad", label: "Hari akad", placeholder: "Contoh: Jumat" },
+  { name: "tanggal_akad", label: "Tanggal akad", type: "date" },
+  { name: "jam_akad", label: "Jam akad", placeholder: "Contoh: 09.00 WITA" },
+  { name: "tempat_akad", label: "Tempat akad", type: "textarea" },
+  { name: "kecamatan_kua", label: "Kecamatan KUA tujuan" },
+  { name: "alamat_kua", label: "Alamat KUA tujuan" },
+];
+
+const nikahFileFields: NikahFileField[] = [
+  { name: "ktp_istri", label: "KTP calon istri" },
+  { name: "kk_istri", label: "KK calon istri" },
+  { name: "foto_istri", label: "Pas foto 2x3 calon istri" },
+  { name: "akta_istri", label: "Akta lahir calon istri" },
+  { name: "ktp_suami", label: "KTP calon suami" },
+  { name: "kk_suami", label: "KK calon suami" },
+  { name: "foto_suami", label: "Pas foto 2x3 calon suami" },
+  { name: "akta_suami", label: "Akta lahir calon suami" },
+];
+
+const nikahTextFields = [
+  { name: "pemohon_nikah", label: "Pemohon pengantar nikah" },
+  ...calonIstriFields,
+  ...calonSuamiFields,
+  ...ayahSuamiFields,
+  ...ibuSuamiFields,
+  ...ayahIstriFields,
+  ...ibuIstriFields,
+  ...akadFields,
+  { name: "pemohon_n2", label: "Nama pemohon N2" },
+];
+
+const defaultNikahData: Record<string, string> = {
+  pemohon_nikah: "calon_istri",
+  calon_istri_kewarganegaraan: "INDONESIA",
+  calon_suami_kewarganegaraan: "INDONESIA",
+  ayah_suami_kewarganegaraan: "INDONESIA",
+  ibu_suami_kewarganegaraan: "INDONESIA",
+  ayah_istri_kewarganegaraan: "INDONESIA",
+  ibu_istri_kewarganegaraan: "INDONESIA",
+  kecamatan_kua: "Parigi Utara",
+  alamat_kua: "Toboli Barat",
+};
 
 function drawRoundedRect(
   context: CanvasRenderingContext2D,
@@ -217,9 +383,13 @@ export function LetterForm({
   const initialLetterType = findLetterType(letterTypes, searchParams.get("jenis"));
   const [step, setStep] = useState(initialLetterType ? 2 : 1);
   const [submitError, setSubmitError] = useState("");
+  const [isNikahSubmitting, setIsNikahSubmitting] = useState(false);
   const [imageDownloadError, setImageDownloadError] = useState("");
   const [isImageDownloading, setIsImageDownloading] = useState(false);
   const [submission, setSubmission] = useState<LetterSubmissionResponse | null>(null);
+  const [nikahData, setNikahData] = useState<Record<string, string>>(defaultNikahData);
+  const [nikahFiles, setNikahFiles] = useState<Record<string, File | null>>({});
+  const [nikahErrors, setNikahErrors] = useState<Record<string, string>>({});
 
   const {
     register,
@@ -247,6 +417,191 @@ export function LetterForm({
     () => findLetterType(letterTypes, selectedLetterCode),
     [letterTypes, selectedLetterCode]
   );
+  const isNikahForm = selectedLetterType?.code === "pengantar-nikah";
+  const lastStep = isNikahForm ? nikahStepLabels.length : 3;
+  const selectedNikahApplicant: NikahApplicantRole =
+    nikahData.pemohon_nikah === "calon_suami" ? "calon_suami" : "calon_istri";
+  const nikahParentFields =
+    selectedNikahApplicant === "calon_suami"
+      ? { ayah: ayahSuamiFields, ibu: ibuSuamiFields }
+      : { ayah: ayahIstriFields, ibu: ibuIstriFields };
+  const selectedNikahApplicantName =
+    selectedNikahApplicant === "calon_suami"
+      ? normalizeAdditionalValue(nikahData.calon_suami_nama)
+      : normalizeAdditionalValue(nikahData.calon_istri_nama);
+  const selectedNikahApplicantNik =
+    selectedNikahApplicant === "calon_suami"
+      ? normalizeAdditionalValue(nikahData.calon_suami_nik)
+      : normalizeAdditionalValue(nikahData.calon_istri_nik);
+  const selectedNikahApplicantLabel =
+    selectedNikahApplicant === "calon_suami" ? "Calon Suami" : "Calon Istri";
+
+  const updateNikahValue = (name: string, value: string) => {
+    setNikahData((current) => ({ ...current, [name]: value }));
+    setNikahErrors((current) => {
+      if (!current[name]) return current;
+
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  };
+
+  const updateNikahFile = (name: string, file: File | null) => {
+    setNikahFiles((current) => ({ ...current, [name]: file }));
+    setNikahErrors((current) => {
+      if (!current[name]) return current;
+
+      const next = { ...current };
+      delete next[name];
+      return next;
+    });
+  };
+
+  const validateNikahFields = (fields: NikahField[]) => {
+    const nextErrors: Record<string, string> = {};
+
+    fields.forEach((field) => {
+      const value = normalizeAdditionalValue(nikahData[field.name]);
+
+      if (!value) {
+        nextErrors[field.name] = `${field.label} wajib diisi.`;
+        return;
+      }
+
+      if (field.name.endsWith("_nik") && !/^\d{16}$/.test(value)) {
+        nextErrors[field.name] = `${field.label} harus 16 digit angka.`;
+      }
+    });
+
+    setNikahErrors((current) => ({ ...current, ...nextErrors }));
+
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const validateNikahFiles = () => {
+    const nextErrors: Record<string, string> = {};
+
+    nikahFileFields.forEach((field) => {
+      if (!nikahFiles[field.name]) {
+        nextErrors[field.name] = `${field.label} wajib diunggah.`;
+      }
+    });
+
+    setNikahErrors((current) => ({ ...current, ...nextErrors }));
+
+    return Object.keys(nextErrors).length === 0;
+  };
+
+  const validateNikahApplicant = () => {
+    const isValid =
+      selectedNikahApplicant === "calon_istri" ||
+      selectedNikahApplicant === "calon_suami";
+
+    if (!isValid) {
+      setNikahErrors((current) => ({
+        ...current,
+        pemohon_nikah: "Pilih pemohon pengantar nikah.",
+      }));
+    }
+
+    return isValid;
+  };
+
+  const firstInvalidNikahStep = () => {
+    if (!validateNikahApplicant()) return 2;
+    if (!validateNikahFields(calonIstriFields)) return 3;
+    if (!validateNikahFields(calonSuamiFields)) return 4;
+    if (!validateNikahFields([...nikahParentFields.ayah, ...nikahParentFields.ibu])) return 5;
+    if (!validateNikahFields(akadFields) || !validateNikahFiles()) return 6;
+
+    return null;
+  };
+
+  const buildNikahPayload = () => {
+    const payload = new FormData();
+
+    payload.append("jenis_surat", "pengantar-nikah");
+    payload.append("nama_pemohon", selectedNikahApplicantName);
+    payload.append("nik", selectedNikahApplicantNik);
+
+    nikahTextFields.forEach((field) => {
+      const value =
+        field.name === "pemohon_n2"
+          ? selectedNikahApplicantName
+          : normalizeAdditionalValue(nikahData[field.name]);
+
+      payload.append(
+        `data_tambahan[${field.name}]`,
+        value
+      );
+    });
+
+    nikahFileFields.forEach((field) => {
+      const file = nikahFiles[field.name];
+
+      if (file) {
+        payload.append(field.name, file);
+      }
+    });
+
+    return payload;
+  };
+
+  const goToNextNikahStep = () => {
+    if (step === 2 && validateNikahApplicant()) {
+      setStep(3);
+      return;
+    }
+
+    if (step === 3 && validateNikahFields(calonIstriFields)) {
+      setStep(4);
+      return;
+    }
+
+    if (step === 4 && validateNikahFields(calonSuamiFields)) {
+      setStep(5);
+      return;
+    }
+
+    if (step === 5 && validateNikahFields([...nikahParentFields.ayah, ...nikahParentFields.ibu])) {
+      setStep(6);
+      return;
+    }
+
+    if (step === 6 && validateNikahFields(akadFields) && validateNikahFiles()) {
+      setValue("nama_pemohon", selectedNikahApplicantName);
+      setValue("nik", selectedNikahApplicantNik);
+      setStep(7);
+    }
+  };
+
+  const submitNikahRequest = async () => {
+    const invalidStep = firstInvalidNikahStep();
+    const isStatementValid = await trigger("pernyataan");
+
+    if (invalidStep || !isStatementValid) {
+      setStep(invalidStep ?? 7);
+      return;
+    }
+
+    setSubmitError("");
+    setIsNikahSubmitting(true);
+
+    try {
+      const response = await submitLetterRequest(buildNikahPayload());
+
+      sessionStorage.setItem("nomor_pengajuan_terakhir", response.nomor_pengajuan);
+      setImageDownloadError("");
+      setSubmission(response);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Pengajuan belum dapat dikirim."
+      );
+    } finally {
+      setIsNikahSubmitting(false);
+    }
+  };
 
   const validateAdditionalFields = () => {
     if (!selectedLetterType) return false;
@@ -282,6 +637,11 @@ export function LetterForm({
       if (isValid && selectedLetterType) {
         setStep(2);
       }
+      return;
+    }
+
+    if (isNikahForm) {
+      goToNextNikahStep();
       return;
     }
 
@@ -402,10 +762,21 @@ export function LetterForm({
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={(event) => {
+        if (isNikahForm) {
+          event.preventDefault();
+          void submitNikahRequest();
+          return;
+        }
+
+        void handleSubmit(onSubmit)(event);
+      }}
       className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm sm:p-6"
     >
-      <StepIndicator currentStep={step} />
+      <StepIndicator
+        currentStep={step}
+        steps={isNikahForm ? nikahStepLabels : undefined}
+      />
 
       <div className="mt-8">
         {step === 1 && (
@@ -454,7 +825,7 @@ export function LetterForm({
           </div>
         )}
 
-        {step === 2 && selectedLetterType && (
+        {step === 2 && selectedLetterType && !isNikahForm && (
           <div>
             <h2 className="text-xl font-bold text-gray-900">Data Pemohon</h2>
             <p className="mt-2 text-sm text-gray-600">
@@ -505,7 +876,149 @@ export function LetterForm({
           </div>
         )}
 
-        {step === 3 && selectedLetterType && (
+        {step === 2 && isNikahForm && (
+          <NikahApplicantSection
+            value={selectedNikahApplicant}
+            message={nikahErrors.pemohon_nikah}
+            onChange={updateNikahValue}
+          />
+        )}
+
+        {step === 3 && isNikahForm && (
+          <NikahSection
+            title="Data Calon Istri"
+            description="Lengkapi identitas calon istri sesuai dokumen kependudukan."
+            fields={calonIstriFields}
+            values={nikahData}
+            errors={nikahErrors}
+            onChange={updateNikahValue}
+          />
+        )}
+
+        {step === 4 && isNikahForm && (
+          <NikahSection
+            title="Data Calon Suami"
+            description="Lengkapi identitas calon suami sesuai dokumen kependudukan."
+            fields={calonSuamiFields}
+            values={nikahData}
+            errors={nikahErrors}
+            onChange={updateNikahValue}
+          />
+        )}
+
+        {step === 5 && isNikahForm && (
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Data Orang Tua</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Isi data ayah dan ibu {selectedNikahApplicantLabel.toLowerCase()} untuk halaman N1 dan N5.
+            </p>
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <NikahFieldGroup
+                title={`Ayah ${selectedNikahApplicantLabel.toLowerCase()}`}
+                fields={nikahParentFields.ayah}
+                values={nikahData}
+                errors={nikahErrors}
+                onChange={updateNikahValue}
+              />
+              <NikahFieldGroup
+                title={`Ibu ${selectedNikahApplicantLabel.toLowerCase()}`}
+                fields={nikahParentFields.ibu}
+                values={nikahData}
+                errors={nikahErrors}
+                onChange={updateNikahValue}
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 6 && isNikahForm && (
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">Akad & Lampiran</h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Jadwal akad dipakai di N2, sedangkan lampiran diverifikasi admin
+              sebelum surat diproses.
+            </p>
+            <div className="mt-6 grid gap-6 lg:grid-cols-2">
+              <NikahFieldGroup
+                title="Data akad"
+                fields={akadFields}
+                values={nikahData}
+                errors={nikahErrors}
+                onChange={updateNikahValue}
+              />
+              <NikahFileGroup
+                fields={nikahFileFields}
+                files={nikahFiles}
+                errors={nikahErrors}
+                onChange={updateNikahFile}
+              />
+            </div>
+          </div>
+        )}
+
+        {step === 7 && isNikahForm && (
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">
+              Konfirmasi Pengajuan
+            </h2>
+            <p className="mt-2 text-sm text-gray-600">
+              Periksa kembali data blanko Model N sebelum dikirim ke admin desa.
+            </p>
+
+            <div className="mt-5 space-y-5 rounded-xl bg-gray-50 p-5">
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">Pemohon</h3>
+                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <SummaryItem label="Pihak pemohon" value={selectedNikahApplicantLabel} />
+                  <SummaryItem label="Nama pemohon" value={selectedNikahApplicantName} />
+                  <SummaryItem label="NIK pemohon" value={selectedNikahApplicantNik} />
+                </dl>
+              </div>
+              <NikahSummary title="Calon Istri" fields={calonIstriFields} values={nikahData} />
+              <NikahSummary title="Calon Suami" fields={calonSuamiFields} values={nikahData} />
+              <NikahSummary title={`Orang Tua ${selectedNikahApplicantLabel}`} fields={[...nikahParentFields.ayah, ...nikahParentFields.ibu]} values={nikahData} />
+              <NikahSummary title="Akad" fields={akadFields} values={nikahData} />
+              <div>
+                <h3 className="text-sm font-semibold text-gray-900">Lampiran</h3>
+                <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {nikahFileFields.map((field) => (
+                    <SummaryItem
+                      key={field.name}
+                      label={field.label}
+                      value={nikahFiles[field.name]?.name}
+                    />
+                  ))}
+                </dl>
+              </div>
+            </div>
+
+            <label className="mt-5 flex items-start gap-3 rounded-lg border border-gray-200 p-4">
+              <input
+                type="checkbox"
+                {...register("pernyataan")}
+                className="mt-1 h-4 w-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
+              />
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">
+                  Saya menyatakan data dan lampiran yang diisi benar.
+                </span>
+                <span className="mt-1 block text-sm leading-relaxed text-gray-600">
+                  Pengajuan dapat ditolak apabila data atau lampiran tidak
+                  sesuai dengan dokumen pendukung.
+                </span>
+                <FieldError message={errors.pernyataan?.message} />
+              </span>
+            </label>
+
+            {submitError && (
+              <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                {submitError}
+              </p>
+            )}
+          </div>
+        )}
+
+        {step === 3 && selectedLetterType && !isNikahForm && (
           <div>
             <h2 className="text-xl font-bold text-gray-900">
               Konfirmasi Pengajuan
@@ -560,17 +1073,18 @@ export function LetterForm({
         <button
           type="button"
           onClick={() => setStep((value) => Math.max(1, value - 1))}
-          disabled={step === 1 || isSubmitting}
+          disabled={step === 1 || isSubmitting || isNikahSubmitting}
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-100 disabled:cursor-not-allowed disabled:text-gray-300 disabled:hover:bg-transparent"
         >
           <ChevronLeft className="h-4 w-4" />
           Kembali
         </button>
 
-        {step < 3 ? (
+        {step < lastStep ? (
           <button
             type="button"
             onClick={goToNextStep}
+            disabled={isNikahSubmitting}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
           >
             Lanjut
@@ -578,12 +1092,13 @@ export function LetterForm({
           </button>
         ) : (
           <button
-            type="submit"
-            disabled={isSubmitting}
+            type={isNikahForm ? "button" : "submit"}
+            onClick={isNikahForm ? () => void submitNikahRequest() : undefined}
+            disabled={isSubmitting || isNikahSubmitting}
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300"
           >
             <Send className="h-4 w-4" />
-            {isSubmitting ? "Mengirim..." : "Kirim Pengajuan"}
+            {isSubmitting || isNikahSubmitting ? "Mengirim..." : "Kirim Pengajuan"}
           </button>
         )}
       </div>
@@ -604,6 +1119,7 @@ function AdditionalFieldInput({
 }: AdditionalFieldInputProps) {
   const path = `data_tambahan.${field.name}` as const;
   const isTextarea = field.type === "textarea";
+  const isSelect = field.type === "select";
 
   return (
     <label className={cn("block", isTextarea && "sm:col-span-2")}>
@@ -614,6 +1130,18 @@ function AdditionalFieldInput({
           className={cn("mt-2 min-h-24 py-3", inputClass(Boolean(message)))}
           placeholder={field.placeholder}
         />
+      ) : isSelect ? (
+        <select
+          {...register(path)}
+          className={cn("mt-2", inputClass(Boolean(message)))}
+        >
+          <option value="">{field.placeholder || "Pilih opsi"}</option>
+          {(field.options ?? []).map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
       ) : (
         <input
           {...register(path)}
@@ -625,6 +1153,249 @@ function AdditionalFieldInput({
       )}
       <FieldError message={message} />
     </label>
+  );
+}
+
+interface NikahSectionProps {
+  title: string;
+  description: string;
+  fields: NikahField[];
+  values: Record<string, string>;
+  errors: Record<string, string>;
+  onChange: (name: string, value: string) => void;
+}
+
+function NikahApplicantSection({
+  value,
+  message,
+  onChange,
+}: {
+  value: NikahApplicantRole;
+  message?: string;
+  onChange: (name: string, value: string) => void;
+}) {
+  return (
+    <div>
+      <h2 className="text-xl font-bold text-gray-900">Pilih Pemohon</h2>
+      <p className="mt-2 text-sm text-gray-600">
+        Pilih pihak yang mengajukan dan akan dipakai untuk pelacakan pengajuan.
+      </p>
+      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+        {nikahApplicantOptions.map((option) => {
+          const Icon = option.icon;
+          const isSelected = value === option.value;
+
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => onChange("pemohon_nikah", option.value)}
+              className={cn(
+                "flex min-h-28 items-start gap-3 rounded-xl border p-4 text-left transition-all",
+                isSelected
+                  ? "border-emerald-500 bg-emerald-50 ring-4 ring-emerald-100"
+                  : "border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/50"
+              )}
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-emerald-700 shadow-sm">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-gray-900">
+                  {option.label}
+                </span>
+                <span className="mt-1 block text-xs leading-relaxed text-gray-600">
+                  {option.description}
+                </span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <FieldError message={message} />
+    </div>
+  );
+}
+
+function NikahSection({
+  title,
+  description,
+  fields,
+  values,
+  errors,
+  onChange,
+}: NikahSectionProps) {
+  return (
+    <div>
+      <h2 className="text-xl font-bold text-gray-900">{title}</h2>
+      <p className="mt-2 text-sm text-gray-600">{description}</p>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        {fields.map((field) => (
+          <NikahInput
+            key={field.name}
+            field={field}
+            value={values[field.name] ?? ""}
+            message={errors[field.name]}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+interface NikahFieldGroupProps {
+  title: string;
+  fields: NikahField[];
+  values: Record<string, string>;
+  errors: Record<string, string>;
+  onChange: (name: string, value: string) => void;
+}
+
+function NikahFieldGroup({
+  title,
+  fields,
+  values,
+  errors,
+  onChange,
+}: NikahFieldGroupProps) {
+  return (
+    <section>
+      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+        {fields.map((field) => (
+          <NikahInput
+            key={field.name}
+            field={field}
+            value={values[field.name] ?? ""}
+            message={errors[field.name]}
+            onChange={onChange}
+          />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function NikahInput({
+  field,
+  value,
+  message,
+  onChange,
+}: {
+  field: NikahField;
+  value: string;
+  message?: string;
+  onChange: (name: string, value: string) => void;
+}) {
+  const isTextarea = field.type === "textarea";
+
+  return (
+    <label className={cn("block", isTextarea && "sm:col-span-2 lg:col-span-1")}>
+      <span className="text-sm font-semibold text-gray-900">{field.label}</span>
+      {isTextarea ? (
+        <textarea
+          value={value}
+          onChange={(event) => onChange(field.name, event.target.value)}
+          className={cn("mt-2 min-h-24 py-3", inputClass(Boolean(message)))}
+          placeholder={field.placeholder}
+        />
+      ) : (
+        <input
+          value={value}
+          onChange={(event) => onChange(field.name, event.target.value)}
+          type={field.type ?? "text"}
+          inputMode={field.name.includes("nik") ? "numeric" : undefined}
+          className={cn("mt-2", inputClass(Boolean(message)))}
+          placeholder={field.placeholder}
+        />
+      )}
+      <FieldError message={message} />
+    </label>
+  );
+}
+
+function NikahFileGroup({
+  fields,
+  files,
+  errors,
+  onChange,
+}: {
+  fields: NikahFileField[];
+  files: Record<string, File | null>;
+  errors: Record<string, string>;
+  onChange: (name: string, file: File | null) => void;
+}) {
+  return (
+    <section>
+      <h3 className="text-sm font-semibold text-gray-900">Upload lampiran</h3>
+      <p className="mt-1 text-sm text-gray-600">
+        File dapat berupa JPG, PNG, atau PDF dengan ukuran maksimal 5MB.
+      </p>
+      <div className="mt-4 grid gap-3">
+        {fields.map((field) => (
+          <label
+            key={field.name}
+            className={cn(
+              "block rounded-lg border border-gray-200 p-3 transition-colors",
+              errors[field.name] && "border-red-300 bg-red-50"
+            )}
+          >
+            <span className="flex items-start gap-3">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
+                {files[field.name] ? (
+                  <FileText className="h-4 w-4" />
+                ) : (
+                  <Upload className="h-4 w-4" />
+                )}
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-gray-900">
+                  {field.label}
+                </span>
+                <span className="mt-1 block truncate text-xs text-gray-500">
+                  {files[field.name]?.name ?? "Belum ada file dipilih"}
+                </span>
+                <input
+                  type="file"
+                  accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                  onChange={(event) =>
+                    onChange(field.name, event.target.files?.[0] ?? null)
+                  }
+                  className="mt-3 block w-full text-xs text-gray-600 file:mr-3 file:rounded-full file:border-0 file:bg-emerald-50 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100"
+                />
+                <FieldError message={errors[field.name]} />
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function NikahSummary({
+  title,
+  fields,
+  values,
+}: {
+  title: string;
+  fields: NikahField[];
+  values: Record<string, string>;
+}) {
+  return (
+    <div>
+      <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+      <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+        {fields.map((field) => (
+          <SummaryItem
+            key={field.name}
+            label={field.label}
+            value={values[field.name]}
+          />
+        ))}
+      </dl>
+    </div>
   );
 }
 

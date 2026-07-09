@@ -12,6 +12,7 @@ const supportedFieldTypes = new Set<AdditionalFieldType>([
   "date",
   "number",
   "textarea",
+  "select",
 ]);
 
 function normalizeFieldType(type: string | undefined): AdditionalFieldType {
@@ -33,6 +34,7 @@ function mapPublicFields(
       type: normalizeFieldType(field.type),
       placeholder: field.placeholder ?? "",
       isRequired: field.is_required ?? true,
+      options: field.options ?? [],
     }));
 }
 

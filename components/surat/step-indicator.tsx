@@ -3,13 +3,20 @@ import { cn } from "@/lib/utils";
 
 interface StepIndicatorProps {
   currentStep: number;
+  steps?: string[];
 }
 
-const steps = ["Jenis Surat", "Data Pemohon", "Konfirmasi"];
+const defaultSteps = ["Jenis Surat", "Data Pemohon", "Konfirmasi"];
 
-export function StepIndicator({ currentStep }: StepIndicatorProps) {
+export function StepIndicator({
+  currentStep,
+  steps = defaultSteps,
+}: StepIndicatorProps) {
   return (
-    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+    <div
+      className="grid gap-2 sm:gap-4"
+      style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}
+    >
       {steps.map((step, index) => {
         const stepNumber = index + 1;
         const isActive = stepNumber === currentStep;
