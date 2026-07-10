@@ -60,7 +60,7 @@ export const profile: ProfileData = {
     { jabatan: "Kepala Seksi Pelayanan", nama: "Moh. Ridwan", foto: "/images/profile/moh-ridwan.jpg" },
     { jabatan: "Kepala Seksi Kesejahteraan", nama: "Budiman", foto: "/images/profile/budiman.jpg" },
     { jabatan: "Kepala Dusun I", nama: "Iwan", foto: "/images/profile/iwan.jpg" },
-    { jabatan: "Kepala Dusun II", nama: "Mohammad Irzan", foto: "/images/profile/mohammad-irzan.jpg" },
+    { jabatan: "Kepala Dusun II", nama: "Mohammad Irzan", foto: "/images/profile/irzan.jpg" },
     { jabatan: "Kepala Dusun III", nama: "Risman", foto: "/images/profile/risman.jpg" },
   ],
   batasWilayah: {
