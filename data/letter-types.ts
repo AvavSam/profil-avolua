@@ -504,8 +504,4 @@ export const letterTypes: LetterType[] = [
   },
 ];
 
-export function getLetterType(code: string | null | undefined) {
-  return letterTypes.find((letterType) => letterType.code === code);
-}
-
 export const popularLetterTypes = letterTypes.filter((letterType) => letterType.popular);

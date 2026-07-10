@@ -61,6 +61,10 @@ function getApiBaseUrl() {
 
   const baseUrl = apiBaseUrl.replace(/\/$/, "");
 
+  if (baseUrl.endsWith("/api/v1")) {
+    return baseUrl.replace(/\/v1$/, "");
+  }
+
   return baseUrl.endsWith("/api") ? baseUrl : `${baseUrl}/api`;
 }
 
