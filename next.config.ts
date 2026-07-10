@@ -8,7 +8,9 @@ const allowLocalImageIp =
   process.env.NEXT_IMAGE_ALLOW_LOCAL_IP === "true";
 
 const nextConfig: NextConfig = {
+  output: "export",
   images: {
+    unoptimized: true,
     dangerouslyAllowLocalIP: allowLocalImageIp,
     remotePatterns: [
       {

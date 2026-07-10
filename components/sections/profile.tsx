@@ -8,7 +8,7 @@ import {
   UserRound,
   ListChecks,
 } from "lucide-react";
-import { profile } from "@/data/profile";
+import type { GovernmentMember, ProfileData } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
 const adminLabels: Record<string, string> = {
@@ -43,7 +43,7 @@ function SectionHeader({
       <div
         className={cn(
           "flex items-center justify-center w-10 h-10 rounded-lg",
-          color
+          color,
         )}
       >
         <Icon className="w-5 h-5" />
@@ -53,8 +53,6 @@ function SectionHeader({
   );
 }
 
-type GovernmentMember = (typeof profile.strukturPemerintahan)[number];
-
 type MissionContent = {
   lead: string;
   details: string[];
@@ -63,7 +61,7 @@ type MissionContent = {
 function formatMissionText(text: string): MissionContent {
   const normalizedText = text.replace(/\s+/g, " ").trim();
   const detailMatches = Array.from(
-    normalizedText.matchAll(/[a-z]\.\s+(.+?)(?=\s+[a-z]\.\s+|$)/gi)
+    normalizedText.matchAll(/[a-z]\.\s+(.+?)(?=\s+[a-z]\.\s+|$)/gi),
   );
 
   if (detailMatches.length === 0) {
@@ -93,10 +91,12 @@ function getInitials(name: string) {
 
 function GovernmentPhoto({
   member,
+  villageName,
   className,
   sizes,
 }: {
   member: GovernmentMember;
+  villageName: string;
   className?: string;
   sizes: string;
 }) {
@@ -104,13 +104,13 @@ function GovernmentPhoto({
     <div
       className={cn(
         "relative overflow-hidden rounded-xl bg-purple-100",
-        className
+        className,
       )}
     >
       {"foto" in member && member.foto ? (
         <Image
           src={member.foto}
-          alt={`Foto ${member.nama}, ${member.jabatan} ${profile.nama}`}
+          alt={`Foto ${member.nama}, ${member.jabatan} ${villageName}`}
           fill
           sizes={sizes}
           className="object-cover"
@@ -125,11 +125,18 @@ function GovernmentPhoto({
   );
 }
 
-function GovernmentMemberCard({ member }: { member: GovernmentMember }) {
+function GovernmentMemberCard({
+  member,
+  villageName,
+}: {
+  member: GovernmentMember;
+  villageName: string;
+}) {
   return (
     <article className="group rounded-xl border border-gray-100 bg-white p-3 transition-colors hover:border-purple-200 hover:bg-purple-50/40">
       <GovernmentPhoto
         member={member}
+        villageName={villageName}
         className="aspect-4/5 w-full"
         sizes="(max-width: 640px) 45vw, (max-width: 1024px) 30vw, 180px"
       />
@@ -174,8 +181,9 @@ function MissionItem({ item, index }: { item: string; index: number }) {
   );
 }
 
-export function Profile() {
-  const [kepalaDesa, ...perangkatDesa] = profile.strukturPemerintahan;
+export function Profile({ profile }: { profile: ProfileData }) {
+  const kepalaDesa = profile.strukturPemerintahan[0] ?? null;
+  const perangkatDesa = profile.strukturPemerintahan.slice(1);
 
   return (
     <section id="profil" className="py-20 bg-gray-50">
@@ -186,8 +194,8 @@ export function Profile() {
             Profil {profile.nama}
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            Informasi lengkap tentang sejarah, visi misi, struktur
-            pemerintahan, dan data administratif {profile.nama}.
+            Informasi lengkap tentang sejarah, visi misi, struktur pemerintahan,
+            dan data administratif {profile.nama}.
           </p>
         </div>
 
@@ -278,31 +286,38 @@ export function Profile() {
               </p>
             </div>
 
-            <div className="mb-6 overflow-hidden rounded-xl bg-purple-950 text-white">
-              <div className="grid gap-0 md:grid-cols-[240px_1fr]">
-                <GovernmentPhoto
-                  member={kepalaDesa}
-                  className="aspect-4/5 rounded-none bg-purple-900 md:aspect-auto md:min-h-[300px]"
-                  sizes="(max-width: 768px) 100vw, 240px"
-                />
-                <div className="flex min-w-0 flex-col justify-center p-6 md:p-8">
-                  <p className="text-sm font-semibold text-purple-200">
-                    {kepalaDesa.jabatan}
-                  </p>
-                  <h4 className="mt-2 text-3xl font-bold leading-tight text-white md:text-4xl">
-                    {kepalaDesa.nama}
-                  </h4>
-                  <p className="mt-4 max-w-2xl text-sm leading-6 text-purple-100 md:text-base">
-                    Pimpinan Pemerintah {profile.nama} dalam pelayanan,
-                    pembangunan, dan pemberdayaan masyarakat desa.
-                  </p>
+            {kepalaDesa && (
+              <div className="mb-6 overflow-hidden rounded-xl bg-purple-950 text-white">
+                <div className="grid gap-0 md:grid-cols-[240px_1fr]">
+                  <GovernmentPhoto
+                    member={kepalaDesa}
+                    villageName={profile.nama}
+                    className="aspect-4/5 rounded-none bg-purple-900 md:aspect-auto md:min-h-[300px]"
+                    sizes="(max-width: 768px) 100vw, 240px"
+                  />
+                  <div className="flex min-w-0 flex-col justify-center p-6 md:p-8">
+                    <p className="text-sm font-semibold text-purple-200">
+                      {kepalaDesa.jabatan}
+                    </p>
+                    <h4 className="mt-2 text-3xl font-bold leading-tight text-white md:text-4xl">
+                      {kepalaDesa.nama}
+                    </h4>
+                    <p className="mt-4 max-w-2xl text-sm leading-6 text-purple-100 md:text-base">
+                      Pimpinan Pemerintah {profile.nama} dalam pelayanan,
+                      pembangunan, dan pemberdayaan masyarakat desa.
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
               {perangkatDesa.map((item, index) => (
-                <GovernmentMemberCard key={index} member={item} />
+                <GovernmentMemberCard
+                  key={index}
+                  member={item}
+                  villageName={profile.nama}
+                />
               ))}
             </div>
           </div>

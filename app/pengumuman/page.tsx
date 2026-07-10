@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { CalendarDays, Home } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { getPublicNewsList } from "@/lib/public-api";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Pengumuman | Profil Desa Avolua",
   description: "Pengumuman resmi Desa Avolua.",
 };
-
-export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ page?: string }>;
@@ -27,6 +27,10 @@ function formatDate(value: string | null) {
 }
 
 export default async function PengumumanPage({ searchParams }: Props) {
+  if (!siteConfig.features.news) {
+    notFound();
+  }
+
   const { page: pageParam } = await searchParams;
   const page = Number(pageParam ?? "1") || 1;
   const pengumuman = await getPublicNewsList({

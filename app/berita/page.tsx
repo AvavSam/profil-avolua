@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Home } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
@@ -8,13 +9,12 @@ import {
   getPublicNewsList,
   type PublicNewsItem,
 } from "@/lib/public-api";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Berita | Profil Desa Avolua",
   description: "Berita terbaru dari Desa Avolua.",
 };
-
-export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ page?: string }>;
@@ -118,6 +118,10 @@ function Pagination({
 }
 
 export default async function BeritaPage({ searchParams }: Props) {
+  if (!siteConfig.features.news) {
+    notFound();
+  }
+
   const { page: pageParam } = await searchParams;
   const page = Number(pageParam ?? "1") || 1;
   const berita = await getPublicNewsList({ kategori: "berita", page });

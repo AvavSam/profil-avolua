@@ -1,3 +1,5 @@
+import { useApiData } from "@/lib/site-config";
+
 export type PublicStatistics = {
   total_penduduk: number;
   laki_laki: number;
@@ -15,6 +17,16 @@ export type PublicGalleryItem = {
   deskripsi: string | null;
   foto_url: string;
   created_at: string | null;
+};
+
+export type PublicProfile = {
+  visi: string;
+  misi: string[];
+  struktur_pemerintahan: Array<{
+    jabatan: string;
+    nama: string;
+    foto_url: string | null;
+  }>;
 };
 
 export type PublicAdditionalField = {
@@ -49,11 +61,11 @@ export type PublicNewsItem = {
   };
 };
 
-export type PublicNewsDetail = PublicNewsItem & {
+type PublicNewsDetail = PublicNewsItem & {
   isi: string;
 };
 
-export type PublicRegulation = {
+type PublicRegulation = {
   id: number;
   nomor_perdes: string;
   judul: string;
@@ -63,7 +75,7 @@ export type PublicRegulation = {
   download_url: string;
 };
 
-export type PaginatedResponse<T> = {
+type PaginatedResponse<T> = {
   data: T[];
   current_page: number;
   last_page: number;
@@ -77,7 +89,7 @@ type ApiDataResponse<T> = {
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-export function getPublicApiBaseUrl() {
+function getPublicApiBaseUrl() {
   if (!apiBaseUrl) {
     throw new Error("NEXT_PUBLIC_API_BASE_URL belum dikonfigurasi.");
   }
@@ -106,9 +118,13 @@ function emptyPage<T>(perPage = 12): PaginatedResponse<T> {
 }
 
 async function fetchPublicJson<T>(path: string): Promise<T | null> {
+  if (!useApiData) {
+    return null;
+  }
+
   try {
     const response = await fetch(`${getPublicApiBaseUrl()}${path}`, {
-      cache: "no-store",
+      cache: "force-cache",
       headers: {
         Accept: "application/json",
       },
@@ -125,9 +141,8 @@ async function fetchPublicJson<T>(path: string): Promise<T | null> {
 }
 
 export async function getPublicStatistics() {
-  const body = await fetchPublicJson<ApiDataResponse<PublicStatistics>>(
-    "/statistik"
-  );
+  const body =
+    await fetchPublicJson<ApiDataResponse<PublicStatistics>>("/statistik");
 
   return body?.data ?? null;
 }
@@ -135,15 +150,20 @@ export async function getPublicStatistics() {
 export async function getPublicGallery(perPage = 12) {
   return (
     (await fetchPublicJson<PaginatedResponse<PublicGalleryItem>>(
-      `/galeri?per_page=${perPage}`
+      `/galeri?per_page=${perPage}`,
     )) ?? emptyPage<PublicGalleryItem>(perPage)
   );
 }
 
+export async function getPublicProfile() {
+  const body = await fetchPublicJson<ApiDataResponse<PublicProfile>>("/profil");
+
+  return body?.data ?? null;
+}
+
 export async function getPublicLetterTypes() {
-  const body = await fetchPublicJson<ApiDataResponse<PublicLetterType[]>>(
-    "/jenis-surat"
-  );
+  const body =
+    await fetchPublicJson<ApiDataResponse<PublicLetterType[]>>("/jenis-surat");
 
   return body?.data ?? [];
 }
@@ -168,17 +188,23 @@ export async function getPublicNewsList({
 
   return (
     (await fetchPublicJson<PaginatedResponse<PublicNewsItem>>(
-      `/berita?${params.toString()}`
+      `/berita?${params.toString()}`,
     )) ?? emptyPage<PublicNewsItem>(perPage)
   );
 }
 
 export async function getPublicNewsDetail(slug: string) {
   const body = await fetchPublicJson<ApiDataResponse<PublicNewsDetail>>(
-    `/berita/${encodeURIComponent(slug)}`
+    `/berita/${encodeURIComponent(slug)}`,
   );
 
   return body?.data ?? null;
+}
+
+export async function getPublicNewsSlugs() {
+  const news = await getPublicNewsList({ perPage: 100 });
+
+  return news.data.map((item) => item.slug);
 }
 
 export async function getPublicRegulations({
@@ -201,7 +227,7 @@ export async function getPublicRegulations({
 
   return (
     (await fetchPublicJson<PaginatedResponse<PublicRegulation>>(
-      `/peraturan-desa?${params.toString()}`
+      `/peraturan-desa?${params.toString()}`,
     )) ?? emptyPage<PublicRegulation>(perPage)
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Home } from "lucide-react";
-import { TrackingForm } from "@/components/surat/tracking-form";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Lacak Pengajuan Surat | Profil Desa Avolua",
@@ -9,7 +10,13 @@ export const metadata: Metadata = {
     "Lacak status dan riwayat pengajuan surat online Desa Avolua.",
 };
 
-export default function LacakSuratPage() {
+export default async function LacakSuratPage() {
+  if (!siteConfig.features.surat) {
+    notFound();
+  }
+
+  const { TrackingForm } = await import("@/components/surat/tracking-form");
+
   return (
     <section className="py-16">
       <div className="container mx-auto max-w-4xl px-4">

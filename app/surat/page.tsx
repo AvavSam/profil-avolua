@@ -1,18 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { ArrowRight, Home } from "lucide-react";
-import { LetterTypeGrid } from "@/components/surat/letter-type-grid";
-import { getPublicLetterTypes } from "@/lib/public-api";
-import { mergePublicLetterTypes } from "@/lib/letter-type-merge";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Layanan Surat | Profil Desa Avolua",
   description: "Daftar layanan pengajuan surat online Desa Avolua.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default async function SuratPage() {
+  if (!siteConfig.features.surat) {
+    notFound();
+  }
+
+  const [{ LetterTypeGrid }, { getPublicLetterTypes }, { mergePublicLetterTypes }] =
+    await Promise.all([
+      import("@/components/surat/letter-type-grid"),
+      import("@/lib/public-api"),
+      import("@/lib/letter-type-merge"),
+    ]);
   const letterTypes = mergePublicLetterTypes(await getPublicLetterTypes());
 
   return (

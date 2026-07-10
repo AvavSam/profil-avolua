@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Download, FileText, Home } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { getPublicRegulations } from "@/lib/public-api";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Peraturan Desa | Profil Desa Avolua",
   description: "Daftar peraturan desa Avolua yang dapat diunduh.",
 };
-
-export const dynamic = "force-dynamic";
 
 type Props = {
   searchParams: Promise<{ tahun?: string; page?: string }>;
@@ -23,6 +23,10 @@ function yearOptions() {
 }
 
 export default async function PeraturanDesaPage({ searchParams }: Props) {
+  if (!siteConfig.features.perdes) {
+    notFound();
+  }
+
   const { tahun, page: pageParam } = await searchParams;
   const page = Number(pageParam ?? "1") || 1;
   const peraturanDesa = await getPublicRegulations({ tahun, page });

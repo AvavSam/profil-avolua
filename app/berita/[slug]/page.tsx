@@ -5,13 +5,24 @@ import { notFound } from "next/navigation";
 import { CalendarDays, Home, UserRound } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import { getPublicNewsDetail } from "@/lib/public-api";
+import { getPublicNewsDetail, getPublicNewsSlugs } from "@/lib/public-api";
+import { siteConfig } from "@/lib/site-config";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
-export const dynamic = "force-dynamic";
+export const dynamicParams = false;
+
+export async function generateStaticParams() {
+  if (!siteConfig.features.news) {
+    return [{ slug: "__disabled" }];
+  }
+
+  const slugs = await getPublicNewsSlugs();
+
+  return slugs.map((slug) => ({ slug }));
+}
 
 function formatDate(value: string | null) {
   if (!value) return "-";
@@ -24,6 +35,12 @@ function formatDate(value: string | null) {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  if (!siteConfig.features.news) {
+    return {
+      title: "Berita Tidak Ditemukan | Profil Desa Avolua",
+    };
+  }
+
   const { slug } = await params;
   const berita = await getPublicNewsDetail(slug);
 
@@ -40,6 +57,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BeritaDetailPage({ params }: Props) {
+  if (!siteConfig.features.news) {
+    notFound();
+  }
+
   const { slug } = await params;
   const berita = await getPublicNewsDetail(slug);
 

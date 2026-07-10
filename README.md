@@ -16,6 +16,25 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Deployment Mode
+
+By default the site builds as a static export with local data only. No API is
+called unless API mode is explicitly enabled.
+
+```bash
+# default: local data, profile-only public site
+NEXT_PUBLIC_AVOLUA_DATA_SOURCE=local
+
+# enable API-backed public data later
+NEXT_PUBLIC_AVOLUA_DATA_SOURCE=api
+NEXT_PUBLIC_API_BASE_URL=https://example.com/api
+
+# optional features, all disabled by default
+NEXT_PUBLIC_AVOLUA_FEATURE_SURAT=true
+NEXT_PUBLIC_AVOLUA_FEATURE_NEWS=true
+NEXT_PUBLIC_AVOLUA_FEATURE_PERDES=true
+```
+
 You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.

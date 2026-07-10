@@ -1,19 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Home } from "lucide-react";
-import { LetterForm } from "@/components/surat/letter-form";
-import { mergePublicLetterTypes } from "@/lib/letter-type-merge";
-import { getPublicLetterTypes } from "@/lib/public-api";
+import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
   title: "Ajukan Surat | Profil Desa Avolua",
   description: "Form pengajuan surat online Desa Avolua.",
 };
 
-export const dynamic = "force-dynamic";
-
 export default async function AjukanSuratPage() {
+  if (!siteConfig.features.surat) {
+    notFound();
+  }
+
+  const [{ LetterForm }, { getPublicLetterTypes }, { mergePublicLetterTypes }] =
+    await Promise.all([
+      import("@/components/surat/letter-form"),
+      import("@/lib/public-api"),
+      import("@/lib/letter-type-merge"),
+    ]);
   const letterTypes = mergePublicLetterTypes(await getPublicLetterTypes());
 
   return (
