@@ -1,6 +1,36 @@
-export const profile = {
+export type GovernmentMember = {
+  jabatan: string;
+  nama: string;
+  foto?: string | null;
+};
+
+export type ProfileData = {
+  nama: string;
+  alamat: string;
+  sejarah: string;
+  visi: string;
+  misi: string[];
+  strukturPemerintahan: GovernmentMember[];
+  batasWilayah: {
+    utara: string;
+    selatan: string;
+    timur: string;
+    barat: string;
+  };
+  administrasi: {
+    kecamatan: string;
+    kabupaten: string;
+    provinsi: string;
+    kodePos: string;
+    jumlahDusun: number;
+    luasWilayah: string;
+  };
+};
+
+export const profile: ProfileData = {
   nama: "Desa Avolua",
-  alamat: "Jl. Trans Sulawesi No. 1, Avolua, Kec. Parigi Utara, Kabupaten Parigi Moutong, Sulawesi Tengah",
+  alamat:
+    "Jl. Trans Sulawesi No. 1, Avolua, Kec. Parigi Utara, Kabupaten Parigi Moutong, Sulawesi Tengah",
   sejarah: `Desa Avolua merupakan hasil pemekaran dari Desa Toboli Barat. Desa ini resmi ditetapkan sebagai desa definitif berdasarkan Peraturan Daerah Kabupaten Parigi Moutong No. 6 Tahun 2010 pada tanggal 23 September 2010. Terletak di Kecamatan Parigi Utara, Kabupaten Parigi Moutong, Sulawesi Tengah, Desa Avolua memiliki potensi alam yang melimpah, terutama sebagai kawasan pesisir dengan Pantai Avolua yang menjadi keunggulan wisata lokal.`,
   visi: "Bersama Membangun “Desa Mandiri” Yang Jujur, Adil, Sejahterah dan Berahlak",
   misi: [
@@ -19,15 +49,19 @@ export const profile = {
       nama: "Tamsil, S.T.",
       foto: "/images/profile/kepala-desa.jpg",
     },
-    { jabatan: "Sekretaris Desa", nama: "Arwan. A", foto: "/images/profile/kepala-desa.jpg" },
-    { jabatan: "Kepala Urusan Keuangan", nama: "Masriani" },
-    { jabatan: "Kepala Urusan Tata Usaha & Umum", nama: "Fitriani" },
-    { jabatan: "Kepala Seksi Pemerintahan", nama: "Sabran" },
-    { jabatan: "Kepala Seksi Pelayanan", nama: "Moh. Ridwan" },
-    { jabatan: "Kepala Seksi Kesejahteraan", nama: "Budiman" },
-    { jabatan: "Kepala Dusun I", nama: "Iwan" },
-    { jabatan: "Kepala Dusun II", nama: "Mohammad Irzan" },
-    { jabatan: "Kepala Dusun III", nama: "Risman" },
+    {
+      jabatan: "Sekretaris Desa",
+      nama: "Arwan. A",
+      foto: "/images/profile/arwan.jpg",
+    },
+    { jabatan: "Kepala Urusan Keuangan", nama: "Masriani", foto: "/images/profile/masriani.jpg" },
+    { jabatan: "Kepala Urusan Tata Usaha & Umum", nama: "Fitriani", foto: "/images/profile/fitriani.jpg" },
+    { jabatan: "Kepala Seksi Pemerintahan", nama: "Sabran", foto: "/images/profile/sabran.jpg" },
+    { jabatan: "Kepala Seksi Pelayanan", nama: "Moh. Ridwan", foto: "/images/profile/moh-ridwan.jpg" },
+    { jabatan: "Kepala Seksi Kesejahteraan", nama: "Budiman", foto: "/images/profile/budiman.jpg" },
+    { jabatan: "Kepala Dusun I", nama: "Iwan", foto: "/images/profile/iwan.jpg" },
+    { jabatan: "Kepala Dusun II", nama: "Mohammad Irzan", foto: "/images/profile/mohammad-irzan.jpg" },
+    { jabatan: "Kepala Dusun III", nama: "Risman", foto: "/images/profile/risman.jpg" },
   ],
   batasWilayah: {
     utara: "Desa Uevolo",
