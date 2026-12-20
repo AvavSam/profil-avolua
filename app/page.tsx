@@ -129,13 +129,16 @@ export default async function Home() {
     );
   }
 
+  const resolvedProfile = mapProfile(profile);
+  const resolvedStatistics = mapStatistics(statistics);
+
   return (
     <>
       <Navbar />
       <main className="flex-1">
-        <Hero />
-        <Profile profile={mapProfile(profile)} />
-        <Statistics statistics={mapStatistics(statistics)} />
+        <Hero profile={resolvedProfile} statistics={resolvedStatistics} />
+        <Profile profile={resolvedProfile} />
+        <Statistics statistics={resolvedStatistics} />
         <VillageMap />
         {/* <Potentials /> */}
         <Gallery items={mapGalleryItems(gallery.data)} />

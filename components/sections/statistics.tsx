@@ -140,9 +140,12 @@ function GenderDonutChart({ statistics }: { statistics: StatisticsData }) {
           tooltip: {
             callbacks: {
               label: (ctx) => {
-                const total = statistics.totalPenduduk;
+                const total =
+                  statistics.totalPenduduk ||
+                  statistics.lakiLaki + statistics.perempuan;
                 const value = ctx.raw as number;
-                const pct = ((value / total) * 100).toFixed(1);
+                const pct =
+                  total > 0 ? ((value / total) * 100).toFixed(1) : "0.0";
                 return `${ctx.label}: ${value.toLocaleString("id-ID")} (${pct}%)`;
               },
             },
@@ -406,7 +409,8 @@ function MataPencaharianPieChart({ statistics }: { statistics: StatisticsData })
                   0
                 );
                 const value = ctx.raw as number;
-                const pct = ((value / total) * 100).toFixed(1);
+                const pct =
+                  total > 0 ? ((value / total) * 100).toFixed(1) : "0.0";
                 return `${ctx.label}: ${value} (${pct}%)`;
               },
             },

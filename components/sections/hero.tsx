@@ -1,36 +1,44 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { profile } from "@/data/profile";
-import { statistics } from "@/data/statistics";
+import { profile as fallbackProfile, type ProfileData } from "@/data/profile";
+import { statistics as fallbackStatistics } from "@/data/statistics";
 import { heroConfig } from "@/data/gallery";
+import type { StatisticsData } from "@/components/sections/statistics";
+
+interface HeroProps {
+  profile?: ProfileData;
+  statistics?: StatisticsData;
+}
 
 function useCountUp(target: number, duration: number = 2000) {
   const [count, setCount] = useState(0);
-  const startTimeRef = useRef<number | null>(null);
 
   useEffect(() => {
+    let animationId = 0;
+    let startTime: number | null = null;
+
     const animate = (timestamp: number) => {
-      if (!startTimeRef.current) {
-        startTimeRef.current = timestamp;
+      if (startTime === null) {
+        startTime = timestamp;
       }
 
-      const elapsed = timestamp - startTimeRef.current;
-      const progress = Math.min(elapsed / duration, 1);
+      const elapsed = timestamp - startTime;
+      const progress = duration > 0 ? Math.min(elapsed / duration, 1) : 1;
       const eased = 1 - Math.pow(1 - progress, 3);
       const current = Math.floor(eased * target);
 
       setCount(current);
 
       if (progress < 1) {
-        requestAnimationFrame(animate);
+        animationId = requestAnimationFrame(animate);
       } else {
         setCount(target);
       }
     };
 
-    const animationId = requestAnimationFrame(animate);
+    animationId = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(animationId);
@@ -40,13 +48,29 @@ function useCountUp(target: number, duration: number = 2000) {
   return count;
 }
 
+function parseAreaStat(luasWilayah: string) {
+  const match = luasWilayah.match(/^([^0-9]*)(\d+)(.*)$/);
+
+  if (!match) {
+    return { prefix: "± ", value: 30, suffix: ",8 km²" };
+  }
+
+  return {
+    prefix: match[1],
+    value: Number(match[2]),
+    suffix: match[3],
+  };
+}
+
 function StatCard({
   label,
   value,
+  prefix = "",
   suffix = "",
 }: {
   label: string;
   value: number;
+  prefix?: string;
   suffix?: string;
 }) {
   const count = useCountUp(value, 2000);
@@ -54,6 +78,7 @@ function StatCard({
   return (
     <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/20 text-center hover:bg-white/20 transition-colors">
       <div className="text-3xl md:text-4xl font-bold text-white mb-2">
+        {prefix}
         {count.toLocaleString("id-ID")}
         {suffix}
       </div>
@@ -62,7 +87,10 @@ function StatCard({
   );
 }
 
-export function Hero() {
+export function Hero({
+  profile = fallbackProfile,
+  statistics = fallbackStatistics,
+}: HeroProps) {
   const scrollToProfil = () => {
     const profilSection = document.getElementById("profil");
     profilSection?.scrollIntoView({ behavior: "smooth" });
@@ -72,6 +100,8 @@ export function Hero() {
     profile.sejarah.length > 200
       ? profile.sejarah.slice(0, 200) + "..."
       : profile.sejarah;
+
+  const areaStat = parseAreaStat(profile.administrasi.luasWilayah);
 
   const stats = [
     {
@@ -88,8 +118,9 @@ export function Hero() {
     },
     {
       label: "Luas Wilayah",
-      value: 12,
-      suffix: ",5 km²",
+      prefix: areaStat.prefix,
+      value: areaStat.value,
+      suffix: areaStat.suffix,
     },
   ];
 
@@ -168,6 +199,7 @@ export function Hero() {
               key={stat.label}
               label={stat.label}
               value={stat.value}
+              prefix={stat.prefix}
               suffix={stat.suffix}
             />
           ))}

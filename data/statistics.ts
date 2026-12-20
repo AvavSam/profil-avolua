@@ -18,7 +18,7 @@ export const statistics = {
     { range: "26–40", lakiLaki: 113, perempuan: 114 },
     { range: "41–55", lakiLaki: 81, perempuan: 80 },
     { range: "56–65", lakiLaki: 45, perempuan: 40 },
-    { range: "65–75", lakiLaki: 38, perempuan: 38 },
+    { range: "66–75", lakiLaki: 38, perempuan: 38 },
     { range: "75+", lakiLaki: 3, perempuan: 2 },
   ],
 
