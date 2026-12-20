@@ -4,7 +4,6 @@ import { Hero } from "@/components/sections/hero";
 import { Profile } from "@/components/sections/profile";
 import { Statistics } from "@/components/sections/statistics";
 import { VillageMap } from "@/components/sections/village-map";
-// import { Potentials } from "@/components/sections/potentials";
 import { Gallery } from "@/components/sections/gallery";
 import { Contact } from "@/components/sections/contact";
 import { galleryItems, type GalleryItem } from "@/data/gallery";
@@ -140,7 +139,6 @@ export default async function Home() {
         <Profile profile={resolvedProfile} />
         <Statistics statistics={resolvedStatistics} />
         <VillageMap />
-        {/* <Potentials /> */}
         <Gallery items={mapGalleryItems(gallery.data)} />
         {letterService}
         <Contact />
