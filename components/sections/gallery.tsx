@@ -80,11 +80,21 @@ function LightboxModal({
   item: GalleryItem;
   onClose: () => void;
 }) {
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm"
       onClick={onClose}
-      onKeyDown={(e) => e.key === "Escape" && onClose()}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
@@ -160,8 +170,10 @@ export function Gallery({ items = galleryItems }: { items?: GalleryItem[] }) {
       getLoopedIndex(currentIndex + 1, displayItems.length)
     );
 
+  const isAutoSlidePaused = isPaused || selectedIndex !== null;
+
   useEffect(() => {
-    if (isPaused || displayItems.length <= 1) return;
+    if (isAutoSlidePaused || displayItems.length <= 1) return;
 
     const intervalId = window.setInterval(() => {
       setActiveIndex((currentIndex) =>
@@ -170,7 +182,7 @@ export function Gallery({ items = galleryItems }: { items?: GalleryItem[] }) {
     }, autoSlideDelay);
 
     return () => window.clearInterval(intervalId);
-  }, [displayItems.length, isPaused]);
+  }, [displayItems.length, isAutoSlidePaused]);
 
   return (
     <section id="galeri" className="py-20 bg-white">

@@ -55,25 +55,14 @@ function InfoItem({
 
 function MapPlaceholder() {
   return (
-    <div className="relative h-full min-h-[300px] lg:min-h-0 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-100 to-emerald-100 border border-gray-200">
-      {/* <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
-        <div className="p-4 rounded-full bg-blue-100 text-blue-600">
-          <MapPin className="w-8 h-8" />
-        </div>
-        <span className="text-sm font-medium text-gray-600">
-          Peta akan segera tersedia
-        </span>
-        <a
-          href="https://maps.google.com/?q=Parigi+Utara+Parigi+Moutong+Sulawesi+Tengah"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 hover:text-blue-700 transition-colors"
-        >
-          Buka di Google Maps
-          <ExternalLink className="w-4 h-4" />
-        </a>
-      </div> */}
-      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d38690.2836671696!2d120.02983990545935!3d-0.6694075438445134!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d8bda3dea5ec4f5%3A0xa37825234bbfb81f!2sAvolua%2C%20Kec.%20Parigi%20Utara%2C%20Kabupaten%20Parigi%20Moutong%2C%20Sulawesi%20Tengah!5e1!3m2!1sid!2sid!4v1781824427749!5m2!1sid!2sid" width="600" height="450" loading="lazy" referrerPolicy="no-referrer-when-downgrade"></iframe>
+    <div className="relative h-full min-h-[300px] lg:min-h-[360px] rounded-2xl overflow-hidden bg-gradient-to-br from-blue-100 to-emerald-100 border border-gray-200">
+      <iframe
+        title="Peta Lokasi Desa Avolua, Kecamatan Parigi Utara, Kabupaten Parigi Moutong"
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d38690.2836671696!2d120.02983990545935!3d-0.6694075438445134!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x2d8bda3dea5ec4f5%3A0xa37825234bbfb81f!2sAvolua%2C%20Kec.%20Parigi%20Utara%2C%20Kabupaten%20Parigi%20Moutong%2C%20Sulawesi%20Tengah!5e1!3m2!1sid!2sid!4v1781824427749!5m2!1sid!2sid"
+        className="h-full w-full border-0"
+        loading="lazy"
+        referrerPolicy="no-referrer-when-downgrade"
+      />
     </div>
   );
 }
