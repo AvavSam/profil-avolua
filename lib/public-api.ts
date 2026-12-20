@@ -168,7 +168,7 @@ export async function getPublicLetterTypes() {
   return body?.data ?? [];
 }
 
-export async function getPublicNewsList({
+async function getPublicNewsList({
   kategori,
   page = 1,
   perPage = 9,
@@ -220,7 +220,7 @@ export async function getPublicNewsSlugs() {
   return news.map((item) => item.slug);
 }
 
-export async function getPublicRegulations({
+async function getPublicRegulations({
   tahun,
   page = 1,
   perPage = 12,

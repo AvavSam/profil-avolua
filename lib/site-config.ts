@@ -1,4 +1,4 @@
-export type DataSource = "local" | "api";
+type DataSource = "local" | "api";
 
 const dataSourceValue =
   process.env.NEXT_PUBLIC_AVOLUA_DATA_SOURCE ??
