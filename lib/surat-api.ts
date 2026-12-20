@@ -1,4 +1,5 @@
 import type { LetterTypeCode } from "@/data/letter-types";
+import { normalizeApiBaseUrl, parseApiError } from "@/lib/api-helpers";
 
 export type LetterSubmissionJsonPayload = {
   jenis_surat: LetterTypeCode;
@@ -46,44 +47,8 @@ type ApiDataResponse<T> = {
   data: T;
 };
 
-type ApiErrorBody = {
-  pesan?: string;
-  message?: string;
-  errors?: Record<string, string[]>;
-};
-
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 function getApiBaseUrl() {
-  if (!apiBaseUrl) {
-    throw new Error("NEXT_PUBLIC_API_BASE_URL belum dikonfigurasi.");
-  }
-
-  const baseUrl = apiBaseUrl.replace(/\/$/, "");
-
-  if (baseUrl.endsWith("/api/v1")) {
-    return baseUrl.replace(/\/v1$/, "");
-  }
-
-  return baseUrl.endsWith("/api") ? baseUrl : `${baseUrl}/api`;
-}
-
-async function parseApiError(response: Response) {
-  try {
-    const body = (await response.json()) as ApiErrorBody;
-    const firstValidationError = body.errors
-      ? Object.values(body.errors).flat().at(0)
-      : undefined;
-
-    return (
-      firstValidationError ??
-      body.pesan ??
-      body.message ??
-      "Permintaan belum dapat diproses."
-    );
-  } catch {
-    return "Permintaan belum dapat diproses.";
-  }
+  return normalizeApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL);
 }
 
 export async function submitLetterRequest(payload: LetterSubmissionPayload) {

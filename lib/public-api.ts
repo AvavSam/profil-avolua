@@ -1,3 +1,4 @@
+import { normalizePublicApiBaseUrl } from "@/lib/api-helpers";
 import { useApiData } from "@/lib/site-config";
 
 export type PublicStatistics = {
@@ -87,24 +88,8 @@ type ApiDataResponse<T> = {
   data: T;
 };
 
-const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-
 function getPublicApiBaseUrl() {
-  if (!apiBaseUrl) {
-    throw new Error("NEXT_PUBLIC_API_BASE_URL belum dikonfigurasi.");
-  }
-
-  const baseUrl = apiBaseUrl.replace(/\/$/, "");
-
-  if (baseUrl.endsWith("/api/v1")) {
-    return baseUrl;
-  }
-
-  if (baseUrl.endsWith("/api")) {
-    return `${baseUrl}/v1`;
-  }
-
-  return `${baseUrl}/api/v1`;
+  return normalizePublicApiBaseUrl(process.env.NEXT_PUBLIC_API_BASE_URL);
 }
 
 function emptyPage<T>(perPage = 12): PaginatedResponse<T> {
