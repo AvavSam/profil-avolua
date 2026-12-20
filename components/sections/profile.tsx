@@ -1,13 +1,12 @@
-import Image from "next/image";
 import {
   Building2,
   Target,
   Users,
   MapPin,
   Info,
-  UserRound,
   ListChecks,
 } from "lucide-react";
+import { GovernmentPhoto } from "@/components/sections/government-photo";
 import type { GovernmentMember, ProfileData } from "@/data/profile";
 import { cn } from "@/lib/utils";
 
@@ -77,52 +76,6 @@ function formatMissionText(text: string): MissionContent {
     lead: normalizedText.slice(0, firstDetailIndex).trim(),
     details: detailMatches.map((match) => match[1].trim()),
   };
-}
-
-function getInitials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0])
-    .join("")
-    .toUpperCase();
-}
-
-function GovernmentPhoto({
-  member,
-  villageName,
-  className,
-  sizes,
-}: {
-  member: GovernmentMember;
-  villageName: string;
-  className?: string;
-  sizes: string;
-}) {
-  return (
-    <div
-      className={cn(
-        "relative overflow-hidden rounded-xl bg-purple-100",
-        className,
-      )}
-    >
-      {"foto" in member && member.foto ? (
-        <Image
-          src={member.foto}
-          alt={`Foto ${member.nama}, ${member.jabatan} ${villageName}`}
-          fill
-          sizes={sizes}
-          className="object-cover"
-        />
-      ) : (
-        <div className="absolute inset-0 flex flex-col items-center justify-center bg-linear-to-br from-purple-50 to-indigo-100 text-purple-700">
-          <UserRound className="mb-2 size-7 text-purple-500" />
-          <span className="text-lg font-bold">{getInitials(member.nama)}</span>
-        </div>
-      )}
-    </div>
-  );
 }
 
 function GovernmentMemberCard({
@@ -233,7 +186,7 @@ export function Profile({ profile }: { profile: ProfileData }) {
               title="Batas Wilayah"
               color="bg-amber-50 text-amber-600"
             />
-            <div className="grid grid-cols-2 gap-3">
+            <dl className="grid grid-cols-2 gap-3">
               {Object.entries(profile.batasWilayah).map(([key, value]) => (
                 <div
                   key={key}
@@ -247,7 +200,7 @@ export function Profile({ profile }: { profile: ProfileData }) {
                   </dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
 
           {/* Misi */}
@@ -329,7 +282,7 @@ export function Profile({ profile }: { profile: ProfileData }) {
               title="Informasi Administratif"
               color="bg-rose-50 text-rose-600"
             />
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            <dl className="grid grid-cols-2 md:grid-cols-3 gap-4">
               {Object.entries(profile.administrasi).map(([key, value]) => (
                 <div
                   key={key}
@@ -343,7 +296,7 @@ export function Profile({ profile }: { profile: ProfileData }) {
                   </dd>
                 </div>
               ))}
-            </div>
+            </dl>
           </div>
         </div>
       </div>
