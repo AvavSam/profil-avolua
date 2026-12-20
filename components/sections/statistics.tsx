@@ -276,57 +276,6 @@ function AgePyramidChart({ statistics }: { statistics: StatisticsData }) {
   );
 }
 
-// function TrendLineChart() {
-//   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-//   useChart(canvasRef, (canvas) =>
-//     new Chart(canvas, {
-//       type: "line",
-//       data: {
-//         labels: statistics.trenPenduduk.map((t) => t.tahun.toString()),
-//         datasets: [
-//           {
-//             label: "Jumlah Penduduk",
-//             data: statistics.trenPenduduk.map((t) => t.penduduk),
-//             borderColor: COLORS.primary,
-//             backgroundColor: `${COLORS.primary}20`,
-//             fill: true,
-//             tension: 0.4,
-//             pointBackgroundColor: COLORS.primary,
-//             pointRadius: 5,
-//             pointHoverRadius: 7,
-//           },
-//         ],
-//       },
-//       options: {
-//         responsive: true,
-//         maintainAspectRatio: false,
-//         plugins: {
-//           legend: {
-//             position: "bottom",
-//             labels: { padding: 16, usePointStyle: true },
-//           },
-//         },
-//         scales: {
-//           x: { grid: { display: false } },
-//           y: {
-//             grid: { color: "#f1f5f9" },
-//             ticks: {
-//               callback: (v) => (v as number).toLocaleString("id-ID"),
-//             },
-//           },
-//         },
-//       },
-//     })
-//   );
-
-//   return (
-//     <ChartCard title="Tren Penduduk Tahunan">
-//       <canvas ref={canvasRef} className="w-full h-64" />
-//     </ChartCard>
-//   );
-// }
-
 function PendidikanBarChart({ statistics }: { statistics: StatisticsData }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -427,57 +376,6 @@ function MataPencaharianPieChart({ statistics }: { statistics: StatisticsData })
   );
 }
 
-// function AgamaDonutChart() {
-//   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-//   useChart(canvasRef, (canvas) =>
-//     new Chart(canvas, {
-//       type: "doughnut",
-//       data: {
-//         labels: statistics.agama.map((a) => a.nama),
-//         datasets: [
-//           {
-//             data: statistics.agama.map((a) => a.jumlah),
-//             backgroundColor: PALETTE.slice(0, statistics.agama.length),
-//             borderColor: "#ffffff",
-//             borderWidth: 2,
-//           },
-//         ],
-//       },
-//       options: {
-//         responsive: true,
-//         maintainAspectRatio: false,
-//         plugins: {
-//           legend: {
-//             position: "bottom",
-//             labels: { padding: 12, usePointStyle: true },
-//           },
-//           tooltip: {
-//             callbacks: {
-//               label: (ctx) => {
-//                 const total = statistics.agama.reduce(
-//                   (s, a) => s + a.jumlah,
-//                   0
-//                 );
-//                 const value = ctx.raw as number;
-//                 const pct = ((value / total) * 100).toFixed(1);
-//                 return `${ctx.label}: ${value} (${pct}%)`;
-//               },
-//             },
-//           },
-//         },
-//         cutout: "55%",
-//       },
-//     })
-//   );
-
-//   return (
-//     <ChartCard title="Agama">
-//       <canvas ref={canvasRef} className="w-full max-w-xs h-64" />
-//     </ChartCard>
-//   );
-// }
-
 export function Statistics({
   statistics = fallbackStatistics,
 }: {
@@ -512,10 +410,8 @@ export function Statistics({
           <GenderDonutChart statistics={statistics} />
           <DusunBarChart statistics={statistics} />
           <AgePyramidChart statistics={statistics} />
-          {/* <TrendLineChart /> */}
           <PendidikanBarChart statistics={statistics} />
           <MataPencaharianPieChart statistics={statistics} />
-          {/* <AgamaDonutChart /> */}
         </div>
       </div>
     </section>

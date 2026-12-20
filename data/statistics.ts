@@ -56,21 +56,4 @@ export const statistics = {
     { jenis: "Karyawan Honorer", lakiLaki: 2, perempuan: 11, jumlah: 13 },
     { jenis: "Apoteker", lakiLaki: 0, perempuan: 1, jumlah: 1 },
   ],
-
-  // agama: [
-  //   { nama: "Islam", jumlah: 833 },
-  //   { nama: "Kristen", jumlah: 45 },
-  //   { nama: "Katolik", jumlah: 16 },
-  //   { nama: "Hindu", jumlah: 7 },
-  //   { nama: "Buddha", jumlah: 0 },
-  // ],
-
-  // trenPenduduk: [
-  //   { tahun: 2020, penduduk: 820 },
-  //   { tahun: 2021, penduduk: 845 },
-  //   { tahun: 2022, penduduk: 862 },
-  //   { tahun: 2023, penduduk: 878 },
-  //   { tahun: 2024, penduduk: 890 },
-  //   { tahun: 2025, penduduk: 901 },
-  // ],
 };
