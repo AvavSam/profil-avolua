@@ -1,12 +1,17 @@
 import { rm } from "node:fs/promises";
+import nextEnv from "@next/env";
+
+const { loadEnvConfig } = nextEnv;
+loadEnvConfig(process.cwd());
 
 const outDir = new URL("../out/", import.meta.url);
 
 function isEnabled(feature) {
-  return (
-    process.env[`NEXT_PUBLIC_AVOLUA_FEATURE_${feature}`] === "true" ||
-    process.env[`NEXT_PUBLIC_FEATURE_${feature}`] === "true"
-  );
+  const value =
+    process.env[`NEXT_PUBLIC_AVOLUA_FEATURE_${feature}`] ??
+    process.env[`NEXT_PUBLIC_FEATURE_${feature}`];
+
+  return value === "true" || value === "1";
 }
 
 const routeGroups = [
