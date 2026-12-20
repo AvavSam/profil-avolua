@@ -127,7 +127,7 @@ function MapContent({
   onFeatureClick,
 }: {
   visibility: LayerVisibility;
-  onFeatureClick: (feature: Feature, lngLat: [number, number]) => void;
+  onFeatureClick: (feature: Feature) => void;
 }) {
   const { map, isLoaded } = useMap();
 
@@ -309,8 +309,7 @@ function MapContent({
       });
       if (!features.length) return;
       const feature = features[0];
-      const lngLat: [number, number] = [e.lngLat.lng, e.lngLat.lat];
-      onFeatureClick(feature, lngLat);
+      onFeatureClick(feature);
     };
 
     // Change cursor on hover
@@ -627,10 +626,7 @@ function LayerControls({
 export function VillageMap() {
   const [visibility, setVisibility] = useState<LayerVisibility>(DEFAULT_VISIBILITY);
   const [basemap, setBasemap] = useState<BasemapId>("streets");
-  const [popup, setPopup] = useState<{
-    feature: Feature;
-    lngLat: [number, number];
-  } | null>(null);
+  const [popup, setPopup] = useState<Feature | null>(null);
   const [controlsCollapsed, setControlsCollapsed] = useState(false);
   const [legendCollapsed, setLegendCollapsed] = useState(true);
 
@@ -638,12 +634,9 @@ export function VillageMap() {
     setVisibility((prev) => ({ ...prev, [key]: value }));
   }, []);
 
-  const handleFeatureClick = useCallback(
-    (feature: Feature, lngLat: [number, number]) => {
-      setPopup({ feature, lngLat });
-    },
-    [],
-  );
+  const handleFeatureClick = useCallback((feature: Feature) => {
+    setPopup(feature);
+  }, []);
 
   const handleClosePopup = useCallback(() => {
     setPopup(null);
@@ -704,7 +697,7 @@ export function VillageMap() {
             {/* Popup */}
             {popup && (
               <FeaturePopup
-                feature={popup.feature}
+                feature={popup}
                 onClose={handleClosePopup}
               />
             )}
