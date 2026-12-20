@@ -26,7 +26,7 @@ export type LetterTrackingResponse = {
   nomor_surat: string | null;
   status: LetterStatus;
   catatan_penolakan: string | null;
-  data_tambahan: unknown[] | null;
+  data_tambahan?: unknown;
   file_pdf: string | null;
   download_url: string | null;
   tanggal_pengajuan: string;
@@ -38,7 +38,7 @@ export type LetterTrackingResponse = {
   pemohon: {
     nik: string;
     nama_lengkap: string;
-    tanggal_lahir: string;
+    tanggal_lahir?: string | null;
   };
 };
 
@@ -154,8 +154,4 @@ export async function getLetterHistory(payload: LetterHistoryPayload) {
   const body = (await response.json()) as ApiDataResponse<LetterTrackingResponse[]>;
 
   return body.data;
-}
-
-export function getLetterDownloadUrl(kodePengajuan: string) {
-  return `${getApiBaseUrl()}/v1/pengajuan/${encodeURIComponent(kodePengajuan)}/download`;
 }

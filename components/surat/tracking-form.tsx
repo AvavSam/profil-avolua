@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CalendarDays, History, Search } from "lucide-react";
 import { StatusCard } from "@/components/surat/status-card";
 import {
@@ -16,9 +16,33 @@ function inputClass() {
   return "min-h-12 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none transition focus:border-emerald-500 focus:ring-4 focus:ring-emerald-100";
 }
 
+function subscribeToSessionStorage() {
+  return () => {};
+}
+
+function getSavedSubmissionCode() {
+  try {
+    return sessionStorage.getItem("nomor_pengajuan_terakhir") ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function getServerSubmissionCode() {
+  return "";
+}
+
 export function TrackingForm() {
+  const savedKodePengajuan = useSyncExternalStore(
+    subscribeToSessionStorage,
+    getSavedSubmissionCode,
+    getServerSubmissionCode
+  );
   const [mode, setMode] = useState<TrackingMode>("status");
-  const [kodePengajuan, setKodePengajuan] = useState("");
+  const [kodePengajuanInput, setKodePengajuanInput] = useState<string | null>(
+    null
+  );
+  const kodePengajuan = kodePengajuanInput ?? savedKodePengajuan;
   const [nikStatus, setNikStatus] = useState("");
   const [nikRiwayat, setNikRiwayat] = useState("");
   const [tanggalLahir, setTanggalLahir] = useState("");
@@ -154,7 +178,7 @@ export function TrackingForm() {
               <input
                 id="kode-pengajuan"
                 value={kodePengajuan}
-                onChange={(event) => setKodePengajuan(event.target.value)}
+                onChange={(event) => setKodePengajuanInput(event.target.value)}
                 placeholder="Contoh: AVO-SRT-2026-0001"
                 className={cn("mt-2", inputClass())}
               />
@@ -269,8 +293,11 @@ export function TrackingForm() {
               Ditemukan {history.length} pengajuan untuk identitas tersebut.
             </p>
           </div>
-          {history.map((item) => (
-            <StatusCard key={item.kode_pengajuan} result={item} />
+          {history.map((item, index) => (
+            <StatusCard
+              key={item.kode_pengajuan ?? `${item.jenis_surat.kode_surat}-${index}`}
+              result={item}
+            />
           ))}
         </div>
       )}

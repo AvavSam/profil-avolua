@@ -8,7 +8,6 @@ import {
   XCircle,
 } from "lucide-react";
 import {
-  getLetterDownloadUrl,
   type LetterStatus,
   type LetterTrackingResponse,
 } from "@/lib/surat-api";
@@ -84,41 +83,28 @@ function getStatusConfig(status: LetterStatus) {
 
 export function StatusCard({ result }: StatusCardProps) {
   const [downloadError, setDownloadError] = useState("");
-  const [isDownloading, setIsDownloading] = useState(false);
   const config = getStatusConfig(result.status);
   const Icon = config.icon;
   const normalizedStatus = normalizeStatus(result.status);
-  const filePdfUrl = result.file_pdf?.startsWith("http") ? result.file_pdf : null;
-  const directDownloadUrl = result.download_url ?? filePdfUrl;
-  const canFetchDownloadUrl =
-    normalizedStatus === "disetujui" &&
-    Boolean(result.kode_pengajuan) &&
-    Boolean(result.file_pdf);
-  const canDownload = Boolean(directDownloadUrl) || canFetchDownloadUrl;
+  const filePdfUrl =
+    result.file_pdf && /^https?:\/\//i.test(result.file_pdf)
+      ? result.file_pdf
+      : null;
+  const directDownloadUrl = result.download_url || filePdfUrl;
+  const canDownload =
+    Boolean(directDownloadUrl) || normalizedStatus === "disetujui";
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     setDownloadError("");
-    setIsDownloading(true);
 
-    try {
-      const downloadUrl =
-        directDownloadUrl ??
-        (result.kode_pengajuan
-          ? await getLetterDownloadUrl(result.kode_pengajuan)
-          : null);
-
-      if (!downloadUrl) {
-        throw new Error("Link unduhan surat belum tersedia.");
-      }
-
-      window.open(downloadUrl, "_blank", "noopener,noreferrer");
-    } catch (err) {
+    if (!directDownloadUrl) {
       setDownloadError(
-        err instanceof Error ? err.message : "Surat belum dapat diunduh."
+        "Tautan unduhan surat belum tersedia atau sudah kedaluwarsa. Silakan muat ulang status pengajuan untuk mendapatkan tautan terbaru."
       );
-    } finally {
-      setIsDownloading(false);
+      return;
     }
+
+    window.open(directDownloadUrl, "_blank", "noopener,noreferrer");
   };
 
   return (
@@ -193,11 +179,10 @@ export function StatusCard({ result }: StatusCardProps) {
         <button
           type="button"
           onClick={handleDownload}
-          disabled={isDownloading}
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-300 sm:w-auto"
+          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-emerald-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 sm:w-auto"
         >
           <Download className="h-4 w-4" />
-          {isDownloading ? "Menyiapkan unduhan..." : "Unduh Surat"}
+          Unduh Surat
         </button>
       )}
 
