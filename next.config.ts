@@ -8,19 +8,20 @@ const allowLocalImageIp =
   process.env.NODE_ENV !== "production" ||
   process.env.NEXT_IMAGE_ALLOW_LOCAL_IP === "true";
 
+const storageProtocols: Array<"http" | "https"> = ["http", "https"];
+const storageRemotePatterns = storageProtocols.map((protocol) => ({
+  protocol,
+  hostname: storageUrl.hostname,
+  port: storageUrl.protocol === `${protocol}:` ? storageUrl.port : "",
+  pathname: "/storage/**",
+}));
+
 const nextConfig: NextConfig = {
   output: "export",
   images: {
     unoptimized: true,
     dangerouslyAllowLocalIP: allowLocalImageIp,
-    remotePatterns: [
-      {
-        protocol: storageUrl.protocol.replace(":", "") as "http" | "https",
-        hostname: storageUrl.hostname,
-        port: storageUrl.port,
-        pathname: "/storage/**",
-      },
-    ],
+    remotePatterns: storageRemotePatterns,
   },
 };
 

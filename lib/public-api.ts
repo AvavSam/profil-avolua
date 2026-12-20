@@ -214,6 +214,12 @@ export async function getAllPublicNews(kategori?: PublicNewsCategory) {
   return items;
 }
 
+export async function getLatestPublicNews(limit = 3, kategori?: PublicNewsCategory) {
+  const firstPage = await getPublicNewsList({ kategori, page: 1, perPage: limit });
+
+  return firstPage.data.slice(0, limit);
+}
+
 export async function getPublicNewsSlugs() {
   const news = await getAllPublicNews();
 
@@ -243,6 +249,12 @@ async function getPublicRegulations({
       `/peraturan-desa?${params.toString()}`,
     )) ?? emptyPage<PublicRegulation>(perPage)
   );
+}
+
+export async function getLatestPublicRegulations(limit = 3) {
+  const firstPage = await getPublicRegulations({ page: 1, perPage: limit });
+
+  return firstPage.data.slice(0, limit);
 }
 
 export async function getAllPublicRegulations() {

@@ -10,6 +10,8 @@ import { galleryItems, type GalleryItem } from "@/data/gallery";
 import { profile as fallbackProfile, type ProfileData } from "@/data/profile";
 import { statistics as fallbackStatistics } from "@/data/statistics";
 import {
+  getLatestPublicNews,
+  getLatestPublicRegulations,
   getPublicGallery,
   getPublicLetterTypes,
   getPublicProfile,
@@ -108,25 +110,39 @@ function mapProfile(apiProfile: PublicProfile | null): ProfileData {
 }
 
 export default async function Home() {
-  const [profile, statistics, gallery] = await Promise.all([
+  const [
+    profile,
+    statistics,
+    gallery,
+    newsPreview,
+    perdesPreview,
+    letterService,
+  ] = await Promise.all([
     getPublicProfile(),
     getPublicStatistics(),
     getPublicGallery(8),
+    siteConfig.features.news
+      ? Promise.all([
+          import("@/components/sections/news-preview"),
+          getLatestPublicNews(3),
+        ]).then(([{ NewsPreview }, items]) => <NewsPreview items={items} />)
+      : Promise.resolve(null),
+    siteConfig.features.perdes
+      ? Promise.all([
+          import("@/components/sections/perdes-preview"),
+          getLatestPublicRegulations(3),
+        ]).then(([{ PerdesPreview }, items]) => <PerdesPreview items={items} />)
+      : Promise.resolve(null),
+    siteConfig.features.surat
+      ? Promise.all([
+          import("@/components/sections/letter-service"),
+          import("@/lib/letter-type-merge"),
+          getPublicLetterTypes(),
+        ]).then(([{ LetterService }, { mergePublicLetterTypes }, publicLetterTypes]) => (
+          <LetterService letterTypes={mergePublicLetterTypes(publicLetterTypes)} />
+        ))
+      : Promise.resolve(null),
   ]);
-  let letterService = null;
-
-  if (siteConfig.features.surat) {
-    const [{ LetterService }, { mergePublicLetterTypes }, publicLetterTypes] =
-      await Promise.all([
-        import("@/components/sections/letter-service"),
-        import("@/lib/letter-type-merge"),
-        getPublicLetterTypes(),
-      ]);
-
-    letterService = (
-      <LetterService letterTypes={mergePublicLetterTypes(publicLetterTypes)} />
-    );
-  }
 
   const resolvedProfile = mapProfile(profile);
   const resolvedStatistics = mapStatistics(statistics);
@@ -140,6 +156,8 @@ export default async function Home() {
         <Statistics statistics={resolvedStatistics} />
         <VillageMap />
         <Gallery items={mapGalleryItems(gallery.data)} />
+        {newsPreview}
+        {perdesPreview}
         {letterService}
         <Contact />
       </main>

@@ -34,11 +34,14 @@ export async function generateStaticParams() {
 function formatDate(value: string | null) {
   if (!value) return "-";
 
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date(value));
+  }).format(date);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -88,6 +91,9 @@ export default async function BeritaDetailPage({ params }: Props) {
   }
 
   const sanitizedBody = sanitizeHtml(berita.isi);
+  const isAnnouncement = berita.kategori === "pengumuman";
+  const categoryLabel = isAnnouncement ? "Pengumuman" : "Berita";
+  const categoryHref = isAnnouncement ? "/pengumuman" : "/berita";
 
   return (
     <>
@@ -102,18 +108,24 @@ export default async function BeritaDetailPage({ params }: Props) {
                   Beranda
                 </Link>
                 <span>/</span>
-                <Link href="/berita" className="hover:text-emerald-700">
-                  Berita
+                <Link href={categoryHref} className="hover:text-emerald-700">
+                  {categoryLabel}
                 </Link>
                 <span>/</span>
-                <span className="font-medium text-gray-900">
-                  {berita.kategori}
+                <span className="truncate font-medium text-gray-900">
+                  {berita.judul}
                 </span>
               </nav>
 
               <div className="mt-8">
-                <span className="inline-flex rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-emerald-700">
-                  {berita.kategori}
+                <span
+                  className={
+                    isAnnouncement
+                      ? "inline-flex rounded-full bg-blue-100 px-4 py-1.5 text-sm font-semibold text-blue-700"
+                      : "inline-flex rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-emerald-700"
+                  }
+                >
+                  {categoryLabel}
                 </span>
                 <h1 className="mt-4 text-3xl font-bold leading-tight text-gray-900 md:text-5xl">
                   {berita.judul}
