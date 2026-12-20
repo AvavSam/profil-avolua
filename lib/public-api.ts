@@ -65,7 +65,7 @@ type PublicNewsDetail = PublicNewsItem & {
   isi: string;
 };
 
-type PublicRegulation = {
+export type PublicRegulation = {
   id: number;
   nomor_perdes: string;
   judul: string;
@@ -201,10 +201,23 @@ export async function getPublicNewsDetail(slug: string) {
   return body?.data ?? null;
 }
 
-export async function getPublicNewsSlugs() {
-  const news = await getPublicNewsList({ perPage: 100 });
+export async function getAllPublicNews(kategori?: PublicNewsCategory) {
+  const firstPage = await getPublicNewsList({ kategori, page: 1, perPage: 100 });
+  const items = [...firstPage.data];
+  const maxPages = Math.min(firstPage.last_page, 20);
 
-  return news.data.map((item) => item.slug);
+  for (let page = 2; page <= maxPages; page += 1) {
+    const nextPage = await getPublicNewsList({ kategori, page, perPage: 100 });
+    items.push(...nextPage.data);
+  }
+
+  return items;
+}
+
+export async function getPublicNewsSlugs() {
+  const news = await getAllPublicNews();
+
+  return news.map((item) => item.slug);
 }
 
 export async function getPublicRegulations({
@@ -230,4 +243,17 @@ export async function getPublicRegulations({
       `/peraturan-desa?${params.toString()}`,
     )) ?? emptyPage<PublicRegulation>(perPage)
   );
+}
+
+export async function getAllPublicRegulations() {
+  const firstPage = await getPublicRegulations({ page: 1, perPage: 100 });
+  const items = [...firstPage.data];
+  const maxPages = Math.min(firstPage.last_page, 20);
+
+  for (let page = 2; page <= maxPages; page += 1) {
+    const nextPage = await getPublicRegulations({ page, perPage: 100 });
+    items.push(...nextPage.data);
+  }
+
+  return items;
 }

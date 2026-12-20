@@ -6,7 +6,10 @@ import { CalendarDays, Home, UserRound } from "lucide-react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { getPublicNewsDetail, getPublicNewsSlugs } from "@/lib/public-api";
+import { sanitizeHtml } from "@/lib/sanitize-html";
 import { siteConfig } from "@/lib/site-config";
+
+const PLACEHOLDER_SLUGS = new Set(["__disabled", "__empty"]);
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -20,6 +23,10 @@ export async function generateStaticParams() {
   }
 
   const slugs = await getPublicNewsSlugs();
+
+  if (slugs.length === 0) {
+    return [{ slug: "__empty" }];
+  }
 
   return slugs.map((slug) => ({ slug }));
 }
@@ -42,6 +49,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 
   const { slug } = await params;
+
+  if (PLACEHOLDER_SLUGS.has(slug)) {
+    return {
+      title: "Berita Tidak Ditemukan | Profil Desa Avolua",
+    };
+  }
+
   const berita = await getPublicNewsDetail(slug);
 
   if (!berita) {
@@ -62,11 +76,18 @@ export default async function BeritaDetailPage({ params }: Props) {
   }
 
   const { slug } = await params;
+
+  if (PLACEHOLDER_SLUGS.has(slug)) {
+    notFound();
+  }
+
   const berita = await getPublicNewsDetail(slug);
 
   if (!berita) {
     notFound();
   }
+
+  const sanitizedBody = sanitizeHtml(berita.isi);
 
   return (
     <>
@@ -130,7 +151,7 @@ export default async function BeritaDetailPage({ params }: Props) {
           <div className="container mx-auto max-w-3xl px-4 py-12">
             <div
               className="text-base leading-8 text-gray-700 [&_a]:text-emerald-700 [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-emerald-500 [&_blockquote]:pl-4 [&_h2]:mt-8 [&_h2]:text-2xl [&_h2]:font-bold [&_li]:mb-2 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-5 [&_strong]:font-semibold [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6"
-              dangerouslySetInnerHTML={{ __html: berita.isi }}
+              dangerouslySetInnerHTML={{ __html: sanitizedBody }}
             />
           </div>
         </article>

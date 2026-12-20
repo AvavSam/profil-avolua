@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, ChevronLeft, ChevronRight, Home } from "lucide-react";
+import { Home } from "lucide-react";
+import { NewsList } from "@/components/berita/news-list";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
-import {
-  getPublicNewsList,
-  type PublicNewsItem,
-} from "@/lib/public-api";
+import { getAllPublicNews } from "@/lib/public-api";
 import { siteConfig } from "@/lib/site-config";
 
 export const metadata: Metadata = {
@@ -16,115 +13,12 @@ export const metadata: Metadata = {
   description: "Berita terbaru dari Desa Avolua.",
 };
 
-type Props = {
-  searchParams: Promise<{ page?: string }>;
-};
-
-function formatDate(value: string | null) {
-  if (!value) return "-";
-
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date(value));
-}
-
-function NewsCard({
-  item,
-  eager = false,
-}: {
-  item: PublicNewsItem;
-  eager?: boolean;
-}) {
-  return (
-    <article className="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md">
-      <Link href={`/berita/${item.slug}`} className="block">
-        <div className="relative aspect-[16/10] bg-emerald-900">
-          {item.thumbnail_url ? (
-            <Image
-              src={item.thumbnail_url}
-              alt={item.judul}
-              fill
-              loading={eager ? "eager" : "lazy"}
-              preload={eager}
-              sizes="(max-width: 768px) 100vw, 33vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-linear-to-br from-emerald-700 via-teal-700 to-blue-800" />
-          )}
-          <div className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-emerald-800">
-            Berita
-          </div>
-        </div>
-      </Link>
-      <div className="p-5">
-        <div className="flex items-center gap-2 text-xs text-gray-500">
-          <CalendarDays className="h-4 w-4" />
-          {formatDate(item.published_at)}
-        </div>
-        <h2 className="mt-3 line-clamp-2 text-xl font-bold text-gray-900">
-          <Link href={`/berita/${item.slug}`} className="hover:text-emerald-700">
-            {item.judul}
-          </Link>
-        </h2>
-        {item.ringkasan && (
-          <p className="mt-3 line-clamp-3 text-sm leading-6 text-gray-600">
-            {item.ringkasan}
-          </p>
-        )}
-      </div>
-    </article>
-  );
-}
-
-function Pagination({
-  page,
-  lastPage,
-  basePath,
-}: {
-  page: number;
-  lastPage: number;
-  basePath: string;
-}) {
-  if (lastPage <= 1) return null;
-
-  return (
-    <div className="mt-10 flex items-center justify-center gap-3">
-      {page > 1 && (
-        <Link
-          href={`${basePath}?page=${page - 1}`}
-          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          <ChevronLeft className="h-4 w-4" />
-          Sebelumnya
-        </Link>
-      )}
-      <span className="text-sm text-gray-500">
-        Halaman {page} dari {lastPage}
-      </span>
-      {page < lastPage && (
-        <Link
-          href={`${basePath}?page=${page + 1}`}
-          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-        >
-          Berikutnya
-          <ChevronRight className="h-4 w-4" />
-        </Link>
-      )}
-    </div>
-  );
-}
-
-export default async function BeritaPage({ searchParams }: Props) {
+export default async function BeritaPage() {
   if (!siteConfig.features.news) {
     notFound();
   }
 
-  const { page: pageParam } = await searchParams;
-  const page = Number(pageParam ?? "1") || 1;
-  const berita = await getPublicNewsList({ kategori: "berita", page });
+  const berita = await getAllPublicNews("berita");
 
   return (
     <>
@@ -133,7 +27,10 @@ export default async function BeritaPage({ searchParams }: Props) {
         <section className="py-16">
           <div className="container mx-auto px-4">
             <nav className="flex items-center gap-2 text-sm text-gray-500">
-              <Link href="/#beranda" className="inline-flex items-center gap-1 hover:text-emerald-700">
+              <Link
+                href="/#beranda"
+                className="inline-flex items-center gap-1 hover:text-emerald-700"
+              >
                 <Home className="h-4 w-4" />
                 Beranda
               </Link>
@@ -162,27 +59,7 @@ export default async function BeritaPage({ searchParams }: Props) {
               </Link>
             </div>
 
-            {berita.data.length === 0 ? (
-              <div className="mt-10 rounded-2xl border border-dashed border-gray-300 bg-white p-8 text-center text-sm text-gray-600">
-                Belum ada berita yang dipublikasikan.
-              </div>
-            ) : (
-              <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {berita.data.map((item, index) => (
-                  <NewsCard
-                    key={item.id}
-                    item={item}
-                    eager={berita.current_page === 1 && index === 0}
-                  />
-                ))}
-              </div>
-            )}
-
-            <Pagination
-              page={berita.current_page}
-              lastPage={berita.last_page}
-              basePath="/berita"
-            />
+            <NewsList items={berita} />
           </div>
         </section>
       </main>
