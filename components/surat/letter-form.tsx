@@ -210,17 +210,35 @@ const nikahFileFields: NikahFileField[] = [
   { name: "akta_suami", label: "Akta lahir calon suami" },
 ];
 
-const nikahTextFields = [
-  { name: "pemohon_nikah", label: "Pemohon pengantar nikah" },
-  ...calonIstriFields,
-  ...calonSuamiFields,
-  ...ayahSuamiFields,
-  ...ibuSuamiFields,
-  ...ayahIstriFields,
-  ...ibuIstriFields,
-  ...akadFields,
-  { name: "pemohon_n2", label: "Nama pemohon N2" },
-];
+const MAX_NIKAH_FILE_SIZE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_NIKAH_FILE_MIME_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "application/pdf",
+]);
+const ALLOWED_NIKAH_FILE_EXTENSIONS = /\.(jpe?g|png|pdf)$/i;
+
+function getNikahFileError(label: string, file: File | null): string | null {
+  if (!file) {
+    return `${label} wajib diunggah.`;
+  }
+
+  const normalizedMime = file.type.trim().toLowerCase();
+  const hasAllowedExtension = ALLOWED_NIKAH_FILE_EXTENSIONS.test(file.name);
+  const hasAllowedMime = normalizedMime
+    ? ALLOWED_NIKAH_FILE_MIME_TYPES.has(normalizedMime)
+    : hasAllowedExtension;
+
+  if (!hasAllowedExtension || !hasAllowedMime) {
+    return `${label} harus berformat JPG, JPEG, PNG, atau PDF.`;
+  }
+
+  if (file.size > MAX_NIKAH_FILE_SIZE_BYTES) {
+    return `${label} maksimal 5 MB.`;
+  }
+
+  return null;
+}
 
 const defaultNikahData: Record<string, string> = {
   pemohon_nikah: "calon_istri",
@@ -448,8 +466,16 @@ export function LetterForm({
   };
 
   const updateNikahFile = (name: string, file: File | null) => {
+    const fieldLabel =
+      nikahFileFields.find((field) => field.name === name)?.label ?? "Lampiran";
+    const fileError = file ? getNikahFileError(fieldLabel, file) : null;
+
     setNikahFiles((current) => ({ ...current, [name]: file }));
     setNikahErrors((current) => {
+      if (fileError) {
+        return { ...current, [name]: fileError };
+      }
+
       if (!current[name]) return current;
 
       const next = { ...current };
@@ -483,12 +509,23 @@ export function LetterForm({
     const nextErrors: Record<string, string> = {};
 
     nikahFileFields.forEach((field) => {
-      if (!nikahFiles[field.name]) {
-        nextErrors[field.name] = `${field.label} wajib diunggah.`;
+      const fileError = getNikahFileError(
+        field.label,
+        nikahFiles[field.name] ?? null
+      );
+
+      if (fileError) {
+        nextErrors[field.name] = fileError;
       }
     });
 
-    setNikahErrors((current) => ({ ...current, ...nextErrors }));
+    setNikahErrors((current) => {
+      const cleaned = { ...current };
+      nikahFileFields.forEach((field) => {
+        delete cleaned[field.name];
+      });
+      return { ...cleaned, ...nextErrors };
+    });
 
     return Object.keys(nextErrors).length === 0;
   };
@@ -520,21 +557,31 @@ export function LetterForm({
 
   const buildNikahPayload = () => {
     const payload = new FormData();
+    const activeNikahTextFields = [
+      { name: "pemohon_nikah", label: "Pemohon pengantar nikah" },
+      ...calonIstriFields,
+      ...calonSuamiFields,
+      ...nikahParentFields.ayah,
+      ...nikahParentFields.ibu,
+      ...akadFields,
+      { name: "pemohon_n2", label: "Nama pemohon N2" },
+    ];
 
     payload.append("jenis_surat", "pengantar-nikah");
     payload.append("nama_pemohon", selectedNikahApplicantName);
     payload.append("nik", selectedNikahApplicantNik);
 
-    nikahTextFields.forEach((field) => {
+    activeNikahTextFields.forEach((field) => {
       const value =
         field.name === "pemohon_n2"
           ? selectedNikahApplicantName
           : normalizeAdditionalValue(nikahData[field.name]);
 
-      payload.append(
-        `data_tambahan[${field.name}]`,
-        value
-      );
+      if (!value) {
+        return;
+      }
+
+      payload.append(`data_tambahan[${field.name}]`, value);
     });
 
     nikahFileFields.forEach((field) => {
@@ -762,7 +809,29 @@ export function LetterForm({
 
   return (
     <form
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || step >= lastStep) {
+          return;
+        }
+
+        const target = event.target;
+        if (
+          target instanceof HTMLTextAreaElement ||
+          target instanceof HTMLButtonElement
+        ) {
+          return;
+        }
+
+        event.preventDefault();
+        void goToNextStep();
+      }}
       onSubmit={(event) => {
+        if (step < lastStep) {
+          event.preventDefault();
+          void goToNextStep();
+          return;
+        }
+
         if (isNikahForm) {
           event.preventDefault();
           void submitNikahRequest();
